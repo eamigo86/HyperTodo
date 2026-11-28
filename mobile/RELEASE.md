@@ -8,6 +8,11 @@ delivery and iOS native-stack navigation have not been validated on a physical d
 The 1.1.0, 1.2.0 and 1.3.0 capability gates and the legacy due-time field remain for
 older installed clients; push registration is client-initiated and needs no gate.
 
+When Expo publishes SDK 57 patch releases, Dependabot opens one grouped pull
+request (`.github/dependabot.yml`, Expo packages only, patch versions only) that
+aligns `mobile/package.json` and `yarn.lock`. Merge it, with its CI green, before a
+build: Expo Doctor fails until the patches match.
+
 The store checklist below covers account and infrastructure actions that cannot be
 completed in this repo. A store build remains blocked until items 1 and 2 are done.
 
