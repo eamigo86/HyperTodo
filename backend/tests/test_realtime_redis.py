@@ -33,7 +33,7 @@ def realtime_redis(settings: Settings) -> tuple[str, str]:
     """Point realtime at the explicitly owned Redis service, or skip the test.
 
     Args:
-        settings: Django settings overridden by this test.
+        settings: Enables realtime on the owned Redis service and namespace.
 
     Returns:
         The Redis URL and the unique namespace of this test.
@@ -76,7 +76,7 @@ def test_default_redis_cache_preserves_session_and_template_contract(
         user: Signed-in user who owns the data in this test.
         other_user: Second user whose data must stay isolated from the first.
         client: Client that posts the admin form.
-        settings: Django settings overridden by this test.
+        settings: Supplies the Hyperview settings that the Redis cache override extends.
         realtime_redis: Redis URL and unique namespace of the owned test service.
     """
     url, namespace = realtime_redis
@@ -189,7 +189,7 @@ def test_admin_commit_targets_a_not_b_or_other_namespace(
         other_user: Second user whose data must stay isolated from the first.
         admin_client: Client signed in as a superuser that requests the admin.
         client: Client that posts the admin form.
-        settings: Django settings overridden by this test.
+        settings: Switches realtime off, then on for the owned Redis namespace.
         realtime_redis: Redis URL and unique namespace of the owned test service.
     """
     settings.HYPERVIEW = {**settings.HYPERVIEW, "REALTIME": None}
@@ -283,7 +283,7 @@ def test_real_asgi_stream_receives_admin_change_and_releases(
         user: Signed-in user who owns the data in this test.
         admin_client: Client signed in as a superuser that requests the admin.
         client: Client that posts the admin form.
-        settings: Django settings overridden by this test.
+        settings: Switches realtime off, then on for the owned Redis namespace.
         realtime_redis: Redis URL and unique namespace of the owned test service.
         changes_v2: Whether the stream negotiates change precision.
     """
@@ -384,7 +384,8 @@ def test_template_admin_commit_reaches_live_ui_stream_and_fresh_http(
         user: Signed-in user who owns the data in this test.
         admin_client: Client signed in as a superuser that requests the admin.
         client: Client that posts the admin form.
-        settings: Django settings overridden by this test.
+        settings: Switches realtime off, then on with the Redis cache, and reads the
+            cookie name.
         realtime_redis: Redis URL and unique namespace of the owned test service.
     """
     from dj_hyperview.contrib.database.models import HyperviewTemplate

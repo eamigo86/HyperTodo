@@ -47,8 +47,8 @@ def new_york_server_at_a_fixed_instant(
     """Run the server in New York at a fixed instant.
 
     Args:
-        settings: Django settings overridden by this test.
-        monkeypatch: Patches the code under test for this test.
+        settings: Sets the server time zone to America/New_York.
+        monkeypatch: Freezes timezone.now at a fixed instant.
     """
     settings.TIME_ZONE = "America/New_York"
     monkeypatch.setattr("django.utils.timezone.now", lambda: NOW)
@@ -122,7 +122,7 @@ def three_deadlines(user: AbstractUser) -> None:
     """One task per boundary, each due at an instant that moves between zones.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
     """
     due = {
         # New York 22:00 the 15th, Madrid 04:00 the 16th, Auckland 14:00 the 16th.
@@ -243,7 +243,7 @@ def test_a_header_over_the_length_bound_never_reaches_the_tz_lookup(
     """A header over the length bound never reaches the time zone lookup.
 
     Args:
-        monkeypatch: Patches the code under test for this test.
+        monkeypatch: Replaces the zone lookup with a spy that records each name.
     """
     # The names in the test above would be refused by the lookup anyway, so only a spy
     # tells the bound from the lookup. 64 characters is the documented ceiling.
@@ -278,7 +278,8 @@ def test_whatever_way_the_tz_lookup_fails_the_zone_is_ignored(
     """Whatever way the time zone lookup fails, the zone is ignored.
 
     Args:
-        monkeypatch: Patches the code under test for this test.
+        monkeypatch: Replaces the zone lookup with one that fails in the parametrized
+            way.
         failure: Exception the zone lookup raises.
     """
 
@@ -551,7 +552,7 @@ def test_a_date_only_deadline_is_open_through_a_repeated_hour_and_late_after_it(
 
     Args:
         user: Signed-in user who owns the data in this test.
-        monkeypatch: Patches the code under test for this test.
+        monkeypatch: Freezes timezone.now at the parametrized instant.
     """
     # Santiago turns its clocks back at midnight, so 23:xx on 4 April happens twice.
     # The deadline used to be the first 23:59:59, an hour before the day really ended.
@@ -668,7 +669,7 @@ def save_form(
     """Post the edit form of a task from a zone with some values replaced.
 
     Args:
-        client: Client that requests the screens under test.
+        client: Client that posts the requests under test.
         task: Task whose form is requested or saved.
         zone: Time zone the client reports, or None for no header.
         values: Values the form carried when it was opened.
@@ -957,7 +958,7 @@ def race_a_deadline_change(
     """Have another device move the deadline after the view read the task.
 
     Args:
-        monkeypatch: Patches the code under test for this test.
+        monkeypatch: Wraps update_task so another device moves the deadline first.
         task: Task whose form is requested or saved.
         due_at: Deadline expected to be stored.
     """
@@ -977,7 +978,8 @@ def test_a_title_only_save_keeps_a_deadline_set_while_it_is_being_saved(
 
     Args:
         user: Signed-in user who owns the data in this test.
-        monkeypatch: Patches the code under test for this test.
+        monkeypatch: Passed to the helper that makes a newer deadline land before the
+            save.
     """
     client, task = create_deadline(user, "2026-06-10", "09:30", NEW_YORK)
     values = open_form(client, task, NEW_YORK)
@@ -997,7 +999,8 @@ def test_a_schedule_the_person_changed_wins_over_one_set_while_saving(
 
     Args:
         user: Signed-in user who owns the data in this test.
-        monkeypatch: Patches the code under test for this test.
+        monkeypatch: Passed to the helper that makes a changed deadline land before the
+            save.
     """
     client, task = create_deadline(user, "2026-06-10", "09:30", NEW_YORK)
     values = open_form(client, task, NEW_YORK)

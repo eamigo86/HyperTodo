@@ -358,8 +358,9 @@ def test_all_40_sources_render_through_real_routes_under_both_contracts(
 
     Args:
         user: Signed-in user who owns the data in this test.
-        monkeypatch: Patches the code under test for this test.
-        settings: Django settings overridden by this test.
+        monkeypatch: Replaces the corpus test client with one that confirms the session
+            first.
+        settings: Requested by the test but not changed by it.
         populated: Whether the list holds a record.
         modern: Whether the client negotiates the realtime contract.
     """

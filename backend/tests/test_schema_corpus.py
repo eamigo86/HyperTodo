@@ -39,7 +39,7 @@ def isolated_runtime(settings: Settings) -> None:
     """Give the test a template runtime with no cache and an in-memory mailer.
 
     Args:
-        settings: Django settings overridden by this test.
+        settings: Removes the template cache and sets an in-memory mailer.
     """
     settings.HYPERVIEW = dict(settings.HYPERVIEW)
     settings.HYPERVIEW.pop("CACHE", None)
@@ -82,7 +82,7 @@ def test_every_source_is_rendered_in_real_route_contexts(
     Args:
         isolated_runtime: Gives the test a local-memory cache and mailer.
         user: Signed-in user who owns the data in this test.
-        monkeypatch: Patches the code under test for this test.
+        monkeypatch: Spies on the template resolver to record each resolved source.
         theme: Theme stored in the profile.
         language: Language stored in the profile.
         version: Client package version, or None for the default.

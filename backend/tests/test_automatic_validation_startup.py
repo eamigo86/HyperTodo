@@ -23,7 +23,8 @@ def test_ready_rejects_missing_or_incompatible_contract(
     """Ready rejects missing or incompatible contract.
 
     Args:
-        monkeypatch: Patches the code under test for this test.
+        monkeypatch: Removes the validation contract from dj_hyperview or sets the
+            parametrized one.
         contract: Value of the validation contract marker, or None to remove it.
     """
     if contract is None:
@@ -45,7 +46,7 @@ def test_ready_accepts_contract_without_database_or_cache_work(
     """Ready accepts contract without database or cache work.
 
     Args:
-        monkeypatch: Patches the code under test for this test.
+        monkeypatch: Sets the supported validation contract on dj_hyperview.
     """
     monkeypatch.setattr(
         dj_hyperview, "HYPERVIEW_VALIDATION_CONTRACT", "automatic-xsd-v1", raising=False

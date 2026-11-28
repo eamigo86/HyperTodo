@@ -54,7 +54,10 @@ Google convention, and ANN.
   - a heading other than the exact Google spelling, and an empty section;
   - an unannotated parameter or return on any function, nested ones included;
   - a type written in `Args:` as `name (type):` or at the start of `Returns:` or
-    `Yields:`.
+    `Yields:`;
+  - an `Args:` entry whose description is one of the placeholder phrases in
+    `PLACEHOLDER_ARGS` (`monkeypatch`, `settings` and `caplog` texts that say nothing
+    about the test).
 
   It reads source and never imports it. It skips overloads and property setters and
   deleters, and it cannot follow a bare re-raise or a raise of a variable, so review

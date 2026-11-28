@@ -71,7 +71,7 @@ def isolated_media(settings: Settings, tmp_path: Path) -> None:
     drift, and a per-test tmp_path also stops uploads leaking between tests.
 
     Args:
-        settings: Django settings overridden by this test.
+        settings: Points the media root at a temporary folder.
         tmp_path: Temporary directory for the files this test writes.
     """
     settings.MEDIA_ROOT = tmp_path / "media"
@@ -141,7 +141,7 @@ def light_user(user: AbstractUser) -> AbstractUser:
     """Return a user whose stored preference is the light theme.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
 
     Returns:
         The primary user, refreshed with the light theme stored.
@@ -158,7 +158,7 @@ def dark_user(user: AbstractUser) -> AbstractUser:
     """Return a user whose stored preference is the dark theme.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
 
     Returns:
         The primary user, refreshed with the dark theme stored.

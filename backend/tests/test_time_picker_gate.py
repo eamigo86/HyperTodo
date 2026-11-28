@@ -133,7 +133,7 @@ def refused_post(
     """Post a task form the server refuses, so it answers 422 with the panel.
 
     Args:
-        client: Client that requests the screens under test.
+        client: Client that requests the screens under test and posts to them.
         route: Route name of the screen under test.
         version: Client version announced in the request header, or None for no header.
         **kwargs: Keyword arguments given to reverse to build the form URL.

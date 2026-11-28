@@ -35,7 +35,7 @@ def test_task_filters_are_composable_and_user_isolated(
     """Task filters compose and stay isolated per user.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
         other_user: Second user whose data must stay isolated from the first.
         monkeypatch: Patches the clock of the selectors for this test.
     """
@@ -81,7 +81,7 @@ def test_dashboard_counts_describe_private_work(
     """Dashboard counts describe only the user's own work.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
         other_user: Second user whose data must stay isolated from the first.
         monkeypatch: Patches the clock of the selectors for this test.
         django_assert_num_queries: Asserts the exact number of queries the block runs.
@@ -113,7 +113,7 @@ def test_dashboard_summary_measures_today_progress(
     """The dashboard summary measures today's progress.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
         monkeypatch: Patches the clock of the selectors for this test.
     """
     now = freeze_local_noon(monkeypatch)
@@ -145,7 +145,7 @@ def test_dashboard_summary_progress_is_zero_without_work_today(
     """The dashboard summary reports zero progress when there is no work today.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
         monkeypatch: Patches the clock of the selectors for this test.
     """
     now = freeze_local_noon(monkeypatch)
@@ -165,7 +165,7 @@ def test_dashboard_summary_buckets_the_week_by_local_day(
     """The dashboard summary buckets the week by local day.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
         monkeypatch: Patches the clock of the selectors for this test.
     """
     now = freeze_local_noon(monkeypatch)
@@ -218,7 +218,7 @@ def test_dashboard_summary_counts_the_completion_streak(
     """The dashboard summary counts the completion streak.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
         monkeypatch: Patches the clock of the selectors for this test.
         completed_days_ago: Days before today on which a task was completed.
         expected_streak: Streak the summary is expected to report.
@@ -275,7 +275,7 @@ def test_dashboard_summary_lists_next_active_tasks_with_nulls_last(
     """The dashboard summary lists the next active tasks with unscheduled ones last.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
         other_user: Second user whose data must stay isolated from the first.
         monkeypatch: Patches the clock of the selectors for this test.
     """
@@ -334,7 +334,7 @@ def test_dashboard_summary_dates_the_next_scheduled_task_beyond_the_week(
     """The dashboard summary dates the next scheduled task once it is beyond the week.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
         monkeypatch: Patches the clock of the selectors for this test.
         days_ahead: Days from today until the next scheduled task.
         expects_weekday: Whether the label is expected to be a weekday name instead of a
@@ -355,7 +355,7 @@ def test_dashboard_summary_reports_no_label_without_future_work(
     """The dashboard summary reports no label when there is no future work.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
         monkeypatch: Patches the clock of the selectors for this test.
     """
     now = freeze_local_noon(monkeypatch)
@@ -376,7 +376,7 @@ def test_dashboard_summary_is_user_isolated_within_four_queries(
     """The dashboard summary is isolated per user and runs within four queries.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
         other_user: Second user whose data must stay isolated from the first.
         monkeypatch: Patches the clock of the selectors for this test.
         django_assert_num_queries: Asserts the exact number of queries the block runs.
@@ -419,7 +419,7 @@ def test_selector_rejects_invalid_status_and_foreign_category(
     """The selector rejects an invalid status and another user's category.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
         other_user: Second user whose data must stay isolated from the first.
     """
     foreign = Category.objects.create(
@@ -449,7 +449,7 @@ def test_an_all_day_deadline_stays_open_until_its_day_ends(
     """An all-day deadline stays open until its day ends.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
         monkeypatch: Patches the clock of the selectors for this test.
     """
     now = freeze_local_noon(monkeypatch)
@@ -484,7 +484,7 @@ def test_a_timed_deadline_is_overdue_the_moment_it_passes(
     """A timed deadline is overdue the moment it passes.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
         monkeypatch: Patches the clock of the selectors for this test.
     """
     now = freeze_local_noon(monkeypatch)
@@ -501,7 +501,7 @@ def test_an_all_day_task_sorts_after_the_timed_tasks_of_its_day(
     """An all-day task sorts after the timed tasks of its day.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
         monkeypatch: Patches the clock of the selectors for this test.
     """
     now = freeze_local_noon(monkeypatch)

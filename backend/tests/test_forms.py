@@ -23,7 +23,7 @@ def test_category_form_normalizes_name_and_palette(user: AbstractUser) -> None:
     """Category form normalizes name and palette.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
     """
     form = CategoryForm({"name": "  Work  ", "color": Category.Color.MINT}, user=user)
     assert form.is_valid(), form.errors
@@ -34,7 +34,7 @@ def test_category_form_rejects_case_insensitive_duplicate(user: AbstractUser) ->
     """Category form rejects case insensitive duplicate.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
     """
     Category.objects.create(user=user, name="Work", color=Category.Color.MINT)
     form = CategoryForm({"name": " work ", "color": Category.Color.PINK}, user=user)
@@ -48,7 +48,7 @@ def test_task_form_combines_date_and_time_in_current_timezone(
     """Task form combines date and time in current timezone.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
     """
     form = TaskForm(
         {
@@ -72,7 +72,7 @@ def test_task_form_requires_date_when_time_is_present(user: AbstractUser) -> Non
     """Task form requires date when time is present.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
     """
     form = TaskForm(
         {"title": "Plan", "due_date": "", "due_time": "14:30", "category": ""},
@@ -86,7 +86,7 @@ def test_an_unreadable_date_is_not_also_reported_as_missing(user: AbstractUser) 
     """An unreadable date is not also reported as missing.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
     """
     form = TaskForm(
         {"title": "Plan", "due_date": "next friday", "due_time": "14:30"}, user=user
@@ -102,7 +102,7 @@ def test_task_form_limits_categories_to_current_user(
     """Task form limits categories to current user.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
         other_user: Second user whose data must stay isolated from the first.
     """
     own = Category.objects.create(user=user, name="Own", color=Category.Color.MINT)
@@ -121,7 +121,7 @@ def test_bound_existing_category_excludes_itself_from_duplicate_check(
     """Bound existing category excludes itself from duplicate check.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
     """
     category = Category.objects.create(
         user=user, name="Work", color=Category.Color.MINT
@@ -136,7 +136,7 @@ def test_unbound_existing_task_splits_its_deadline(user: AbstractUser) -> None:
     """Unbound existing task splits its deadline.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
     """
     task = Task.objects.create(
         user=user,
@@ -166,7 +166,7 @@ def test_a_date_without_a_time_is_due_until_the_end_of_that_day(
     """A date without a time is due until the end of that day.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
     """
     form = TaskForm(
         {"title": "Pay rent", "due_date": "2026-09-06", "due_time": ""}, user=user
@@ -188,7 +188,7 @@ def test_a_date_with_a_time_is_a_timed_deadline_even_at_midnight(
     """A date with a time is a timed deadline even at midnight.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
         due_time: Time of day posted with the date.
     """
     form = TaskForm(
@@ -206,7 +206,7 @@ def test_no_date_means_no_deadline_at_all(user: AbstractUser) -> None:
     """No date means no deadline at all.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
     """
     form = TaskForm({"title": "Someday", "due_date": "", "due_time": ""}, user=user)
 
@@ -318,7 +318,7 @@ def test_a_title_only_edit_keeps_the_stored_deadline_exactly(
     """A title only edit keeps the stored deadline exactly.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
         stored: Deadline stored for the task.
         all_day: Whether the stored deadline is date-only.
         zone: Time zone the edit or the deadline is evaluated in.
@@ -339,7 +339,7 @@ def test_a_new_date_on_an_all_day_task_ends_that_day_in_the_active_zone(
     """A new date on an all day task ends that day in the active zone.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
     """
     task = Task.objects.create(
         user=user, title="Pay rent", due_at=NY_ALL_DAY, due_all_day=True
@@ -360,7 +360,7 @@ def test_a_time_added_to_an_all_day_task_makes_it_a_timed_one(
     """A time added to an all day task makes it a timed one.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
     """
     task = Task.objects.create(
         user=user, title="Pay rent", due_at=NY_ALL_DAY, due_all_day=True
@@ -376,7 +376,7 @@ def test_only_the_time_changed_moves_a_timed_deadline(user: AbstractUser) -> Non
     """Only the time changed moves a timed deadline.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
     """
     task = Task.objects.create(
         user=user,
@@ -397,7 +397,7 @@ def test_clearing_the_time_of_a_timed_task_makes_it_an_all_day_one(
     """Clearing the time of a timed task makes it an all day one.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
     """
     task = Task.objects.create(
         user=user,
@@ -418,7 +418,7 @@ def test_clearing_the_date_removes_the_deadline(user: AbstractUser) -> None:
     """Clearing the date removes the deadline.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
     """
     task = Task.objects.create(
         user=user, title="Pay rent", due_at=NY_ALL_DAY, due_all_day=True
@@ -436,7 +436,7 @@ def test_a_new_task_keeps_its_deadline_whatever_the_posted_shown_values_say(
     """A new task keeps its deadline whatever the posted shown values say.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
     """
     # An unsaved task already has a primary key (the id has a default), so a guard on
     # "has a key" would take the deadline for an unchanged one and drop it.
@@ -498,7 +498,7 @@ def test_a_date_only_deadline_is_the_very_last_instant_of_its_day(
     """A date only deadline is the very last instant of its day.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
         zone: Time zone the edit or the deadline is evaluated in.
         day: Date posted with no time.
     """
@@ -517,7 +517,7 @@ def test_the_last_instant_of_a_repeated_hour_night_is_the_second_midnight_side(
     """The last instant of a repeated hour night is the second midnight side.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
     """
     # Santiago turns its clocks back at midnight, so 23:xx on the 4th happens twice and
     # the day ends with the second one, at 03:59:59 UTC.
@@ -532,7 +532,7 @@ def test_a_day_that_skips_its_last_hour_ends_where_the_clocks_jump(
     """A day that skips its last hour ends where the clocks jump.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
     """
     # Nuuk goes from 22:59:59 straight to 00:00 on the 29th: the 28th ends at 22:59:59.
     assert end_of_day_for("America/Nuuk", date(2026, 3, 28), user) == datetime(
@@ -546,7 +546,7 @@ def test_an_all_day_task_keeps_its_day_through_the_edit_form_when_an_hour_is_ski
     """An all day task keeps its day through the edit form when an hour is skipped.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
     """
     task = Task.objects.create(
         user=user,

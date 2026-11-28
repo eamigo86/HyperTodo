@@ -94,7 +94,8 @@ def test_real_asgi_initial_resync_then_disconnect_closes_subscription(
 
     Args:
         authenticated: Client, user, request and session binding of a signed-in session.
-        monkeypatch: Patches the code under test for this test.
+        monkeypatch: Replaces the stream broker with a fake that serves a prepared
+            subscription.
     """
     from todo import realtime_views
     from todo.realtime_stream import admissions
@@ -125,7 +126,8 @@ def test_the_stream_runs_under_a_script_name_without_presentation_headers(
 
     Args:
         authenticated: Client, user, request and session binding of a signed-in session.
-        monkeypatch: Patches the code under test for this test.
+        monkeypatch: Replaces the stream broker with a fake that serves a prepared
+            subscription.
     """
     from todo import realtime_views
     from todo.realtime_stream import admissions
@@ -186,8 +188,8 @@ def test_real_asgi_denials_never_subscribe_or_include_private_metadata(
 
     Args:
         authenticated: Client, user, request and session binding of a signed-in session.
-        monkeypatch: Patches the code under test for this test.
-        settings: Django settings overridden by this test.
+        monkeypatch: Replaces the stream broker with one that fails if it is ever asked.
+        settings: Switches realtime off.
         case: Kind of denial the request is set up to trigger.
         status: Status code the denial is expected to return.
     """
@@ -237,7 +239,8 @@ def test_no_headers_before_broker_ack_and_fresh_auth_check(
 
     Args:
         authenticated: Client, user, request and session binding of a signed-in session.
-        monkeypatch: Patches the code under test for this test.
+        monkeypatch: Replaces the stream broker with one that acknowledges only when
+            released.
     """
     from todo import realtime_views
     from todo.realtime_stream import admissions
@@ -302,7 +305,8 @@ def test_response_constructor_failure_releases_before_503(
 
     Args:
         authenticated: Client, user, request and session binding of a signed-in session.
-        monkeypatch: Patches the code under test for this test.
+        monkeypatch: Replaces the stream broker and makes the SSE response constructor
+            fail.
     """
     from todo import realtime_views
     from todo.realtime_stream import admissions
@@ -336,8 +340,8 @@ def test_non_get_method_rejected_before_csrf_without_business(
 
     Args:
         authenticated: Client, user, request and session binding of a signed-in session.
-        monkeypatch: Patches the code under test for this test.
-        settings: Django settings overridden by this test.
+        monkeypatch: Replaces the stream broker with one that fails if it is ever asked.
+        settings: Switches realtime off.
         method: HTTP method of the request.
         enabled: Whether realtime is enabled in the settings.
     """
@@ -444,7 +448,8 @@ def test_cancel_before_subscription_ack_releases_reservation(
 
     Args:
         authenticated: Client, user, request and session binding of a signed-in session.
-        monkeypatch: Patches the code under test for this test.
+        monkeypatch: Replaces the stream broker with one that never acknowledges the
+            subscription.
     """
     from todo import realtime_views
     from todo.realtime_stream import admissions
@@ -477,7 +482,7 @@ def test_real_broker_factory_constructs_without_network(
 
     Args:
         authenticated: Client, user, request and session binding of a signed-in session.
-        monkeypatch: Patches the code under test for this test.
+        monkeypatch: Makes any socket connection attempt fail.
     """
     import socket
 

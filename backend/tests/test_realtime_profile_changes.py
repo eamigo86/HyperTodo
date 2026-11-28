@@ -28,7 +28,7 @@ def test_profile_edit_captures_origin_and_only_owner_topic(
     """A profile edit captures the mutation origin and targets only the owner topic.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
         published: Notifications captured instead of being published, as config and
         intent pairs.
         django_capture_on_commit_callbacks: Captures and runs the on_commit callbacks of
@@ -70,7 +70,7 @@ def test_new_and_changed_preferences_emit_scoped_ui(
     """A new or changed preference emits a scoped ui invalidation.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
         published: Notifications captured instead of being published, as config and
         intent pairs.
         django_capture_on_commit_callbacks: Captures and runs the on_commit callbacks of
@@ -95,7 +95,7 @@ def test_auth_only_and_noop_user_writes_never_emit_ui(
     """Authentication-only and no-op user writes never emit a ui invalidation.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
         published: Notifications captured instead of being published, as config and
         intent pairs.
         django_capture_on_commit_callbacks: Captures and runs the on_commit callbacks of
@@ -121,7 +121,7 @@ def test_admin_style_user_save_observed_without_request_origin(
     """An admin-style user save is observed without a request origin.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
         published: Notifications captured instead of being published, as config and
         intent pairs.
         django_capture_on_commit_callbacks: Captures and runs the on_commit callbacks of
@@ -144,7 +144,7 @@ def test_real_user_admin_save_matches_the_current_settings_dependency(
 
     Args:
         user: Signed-in user who owns the data in this test.
-        client: Client that requests the screens under test.
+        client: Client that requests the screens under test and posts to them.
         admin_client: Client signed in as a superuser that requests the admin.
         published: Notifications captured instead of being published, as config and
         intent pairs.
@@ -194,7 +194,7 @@ def test_blank_profile_noop_is_silent_but_deletion_of_preferences_notifies(
     """Saving a blank profile is silent, but deleting stored preferences notifies.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
         published: Notifications captured instead of being published, as config and
         intent pairs.
         django_capture_on_commit_callbacks: Captures and runs the on_commit callbacks of
@@ -220,7 +220,7 @@ def test_profile_transfer_targets_both_owners_without_shared_ui_topic(
     """Transferring a profile notifies both owners and no shared ui topic.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
         other_user: Second user whose data must stay isolated from the first.
         published: Notifications captured instead of being published, as config and
         intent pairs.
@@ -249,7 +249,7 @@ def test_profile_rollback_drops_hint_and_bulk_update_stays_explicit(
     """A profile rollback drops the hint, and a bulk update stays explicit.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
         published: Notifications captured instead of being published, as config and
         intent pairs.
         django_capture_on_commit_callbacks: Captures and runs the on_commit callbacks of

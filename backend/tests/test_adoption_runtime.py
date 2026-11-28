@@ -154,7 +154,8 @@ def test_debug_static_wrapper_preserves_real_sse_auth_and_disconnect(
     Args:
         authenticated: Signed-in client, its user, a prepared request and the session
         binding.
-        monkeypatch: Patches the code under test for this test.
+        monkeypatch: Replaces the stream broker with a fake that serves one resync
+            event.
     """
     from todo import realtime_views
     from todo.realtime_stream import admissions

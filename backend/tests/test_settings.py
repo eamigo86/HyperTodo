@@ -41,7 +41,7 @@ def test_a_blank_email_is_valid_because_the_model_allows_it(user: AbstractUser) 
     """A blank email is valid because the model allows it.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
     """
     form = _bound(user, email="")
 
@@ -53,7 +53,7 @@ def test_a_blank_profile_is_valid_and_clears_every_field(user: AbstractUser) -> 
     """A blank profile is valid and clears every field.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
     """
     # All three model fields are blank=True, so an empty POST is a legitimate
     # "clear my profile", not a validation failure.
@@ -68,7 +68,7 @@ def test_the_email_domain_is_normalised_the_way_django_normalises_it(
     """The email domain is normalised the way Django normalises it.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
     """
     form = _bound(user, email="Ada@EXAMPLE.COM")
 
@@ -82,7 +82,7 @@ def test_an_email_another_account_already_holds_is_rejected(
     """An email another account already holds is rejected.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
         other_user: Second user whose data must stay isolated from the first.
     """
     other_user.email = "ADA@example.com"
@@ -98,7 +98,7 @@ def test_resaving_your_own_email_is_not_a_collision(user: AbstractUser) -> None:
     """Resaving your own email is not a collision.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
     """
     user.email = "ada@example.com"
     user.save(update_fields=("email",))
@@ -112,7 +112,7 @@ def test_a_first_name_longer_than_the_model_allows_is_rejected(
     """A first name longer than the model allows is rejected.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
     """
     form = _bound(user, first_name="A" * 151)
 
@@ -126,7 +126,7 @@ def test_update_profile_writes_every_field_and_returns_the_instance(
     """The update_profile function writes every field and returns the instance.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
     """
     saved = update_profile(
         user=user, first_name="Ada", last_name="Lovelace", email="ada@example.com"
@@ -145,7 +145,7 @@ def test_update_profile_leaves_credentials_alone(user: AbstractUser) -> None:
     """The update_profile function leaves credentials alone.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
     """
     password = user.password
 
@@ -192,7 +192,7 @@ def test_settings_sends_an_expired_session_to_the_sign_in_screen(
 
     Args:
         client: Client that requests the screens under test.
-        user: Signed-in user who owns the data in this test.
+        user: Account whose sign-in the test attempts.
     """
     root = assert_hxml(client.get(reverse("todo:settings")), status=401)
 
@@ -205,7 +205,7 @@ def test_a_settings_post_without_a_session_answers_a_recoverable_fragment(
     """A settings POST without a session answers a recoverable fragment.
 
     Args:
-        client: Client that requests the screens under test.
+        client: Client that posts the requests under test.
     """
     response = client.post(reverse("todo:settings"), {"first_name": "Ada"})
     root = assert_hxml(response, status=401)
@@ -221,7 +221,7 @@ def test_settings_rejects_unsupported_methods(
     """Settings rejects unsupported methods.
 
     Args:
-        client: Client that requests the screens under test.
+        client: Client that posts the requests under test.
         user: Signed-in user who owns the data in this test.
     """
     client.force_login(user)
@@ -261,7 +261,7 @@ def test_saving_a_valid_profile_answers_a_bare_reloading_confirmation(
     """Saving a valid profile answers a bare reloading confirmation.
 
     Args:
-        client: Client that requests the screens under test.
+        client: Client that posts the requests under test.
         user: Signed-in user who owns the data in this test.
     """
     client.force_login(user)
@@ -298,7 +298,7 @@ def test_saving_a_profile_announces_the_change_to_the_screens_underneath(
     """Saving a profile announces the change to the screens underneath.
 
     Args:
-        client: Client that requests the screens under test.
+        client: Client that posts the requests under test.
         user: Signed-in user who owns the data in this test.
     """
     # The href-less reload above only refreshes the settings route. Home is
@@ -325,7 +325,7 @@ def test_an_invalid_profile_answers_the_form_panel_at_422(
     """An invalid profile answers the form panel at 422.
 
     Args:
-        client: Client that requests the screens under test.
+        client: Client that posts the requests under test.
         user: Signed-in user who owns the data in this test.
         other_user: Second user whose data must stay isolated from the first.
     """
@@ -354,7 +354,7 @@ def test_an_empty_profile_post_clears_the_account_instead_of_failing(
     """An empty profile post clears the account instead of failing.
 
     Args:
-        client: Client that requests the screens under test.
+        client: Client that posts the requests under test.
         user: Signed-in user who owns the data in this test.
     """
     user.first_name = "Ada"
@@ -374,7 +374,7 @@ def test_saving_a_profile_survives_a_username_the_form_never_shows(
     """Saving a profile survives a username the form never shows.
 
     Args:
-        client: Client that requests the screens under test.
+        client: Client that posts the requests under test.
         db: Gives the test access to the database.
     """
     # A username stored before UnicodeUsernameValidator ran over it (data import,
@@ -398,7 +398,7 @@ def test_a_settings_post_cannot_escalate_or_rename_the_account(
     """A settings POST cannot escalate or rename the account.
 
     Args:
-        client: Client that requests the screens under test.
+        client: Client that posts the requests under test.
         user: Signed-in user who owns the data in this test.
     """
     # The allowlist itself is the thing under test: `fields = "__all__"` is the
@@ -433,7 +433,7 @@ def test_a_settings_post_cannot_reach_another_account(
     """A settings POST cannot reach another account.
 
     Args:
-        client: Client that requests the screens under test.
+        client: Client that posts the requests under test.
         user: Signed-in user who owns the data in this test.
         other_user: Second user whose data must stay isolated from the first.
     """
@@ -564,7 +564,7 @@ def test_the_settings_screen_declares_no_style_it_no_longer_uses(
     """The settings screen declares no style it no longer uses.
 
     Args:
-        client: Client that requests the screens under test.
+        client: Client requested by the test but never used.
         user: Signed-in user who owns the data in this test.
     """
     # The converse of the test above, and the half that was missing. `used <=

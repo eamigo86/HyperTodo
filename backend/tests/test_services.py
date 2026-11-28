@@ -27,7 +27,7 @@ def test_category_lifecycle_is_owned(
     """The category lifecycle only affects the owner's categories.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
         other_user: Second user whose data must stay isolated from the first.
     """
     category = create_category(user=user, name="Work", color=Category.Color.LAVENDER)
@@ -52,7 +52,7 @@ def test_task_lifecycle_and_toggle_are_owned(
     """The task lifecycle and toggle only affect the owner's tasks.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
         other_user: Second user whose data must stay isolated from the first.
     """
     due_at = timezone.now() + timedelta(days=1)
@@ -84,7 +84,7 @@ def test_the_all_day_flag_is_stored_and_replaced_with_the_deadline(
     """The all-day flag is stored and replaced together with the deadline.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
     """
     due_at = timezone.make_aware(datetime(2026, 9, 6, 23, 59, 59, 999999))
     task = create_task(
@@ -117,7 +117,7 @@ def test_a_save_that_leaves_the_schedule_alone_keeps_the_stored_deadline(
     """A save that leaves the schedule alone keeps the stored deadline.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
     """
     task = create_task(
         user=user,
@@ -148,7 +148,7 @@ def test_a_task_is_timed_unless_the_caller_says_otherwise(user: AbstractUser) ->
     """A task is timed unless the caller says otherwise.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
     """
     task = create_task(
         user=user,

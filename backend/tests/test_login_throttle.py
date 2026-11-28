@@ -83,7 +83,7 @@ def fast_password_hasher(settings: Settings) -> None:
     """Count attempts without paying a PBKDF2 round for each of them.
 
     Args:
-        settings: Django settings overridden by this test.
+        settings: Switches to a fast MD5 password hasher.
     """
     settings.PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 
@@ -143,8 +143,8 @@ def test_failures_up_to_the_limit_still_reach_authenticate(
     """Failures up to the limit still reach authenticate.
 
     Args:
-        client: Client that requests the screens under test.
-        user: Signed-in user who owns the data in this test.
+        client: Client that posts the requests under test.
+        user: Account whose sign-in the test attempts.
     """
     with patch("todo.views.authenticate", wraps=authenticate) as spy:
         exhaust(client)
@@ -158,8 +158,8 @@ def test_the_next_attempt_is_refused_before_authenticate_even_with_the_right_pas
     """The next attempt is refused before authenticate even with the right password.
 
     Args:
-        client: Client that requests the screens under test.
-        user: Signed-in user who owns the data in this test.
+        client: Client that posts the requests under test.
+        user: Account whose sign-in the test attempts.
     """
     exhaust(client)
 
@@ -175,8 +175,8 @@ def test_a_success_clears_the_counter(client: Client, user: AbstractUser) -> Non
     """A success clears the counter.
 
     Args:
-        client: Client that requests the screens under test.
-        user: Signed-in user who owns the data in this test.
+        client: Client that posts the requests under test.
+        user: Account whose sign-in the test attempts.
     """
     for _ in range(LOGIN_ATTEMPT_LIMIT - 1):
         attempt(client)
@@ -194,7 +194,7 @@ def test_buckets_are_independent_per_username_and_address(
     """Buckets are independent per username and address.
 
     Args:
-        client: Client that requests the screens under test.
+        client: Client that posts the requests under test.
         user: Signed-in user who owns the data in this test.
         other_user: Second user whose data must stay isolated from the first.
     """
@@ -211,8 +211,8 @@ def test_the_refusal_does_not_reveal_whether_the_account_exists(
     """The refusal does not reveal whether the account exists.
 
     Args:
-        client: Client that requests the screens under test.
-        user: Signed-in user who owns the data in this test.
+        client: Client that posts the requests under test.
+        user: Account whose sign-in the test attempts.
     """
     exhaust(client, "ada")
     exhaust(client, "nobody")
@@ -229,8 +229,8 @@ def test_modern_clients_receive_a_distinct_throttled_outcome(
     """Modern clients receive a distinct throttled outcome.
 
     Args:
-        client: Client that requests the screens under test.
-        user: Signed-in user who owns the data in this test.
+        client: Client that posts the requests under test.
+        user: Account whose sign-in the test attempts.
     """
     anonymous, _ = _confirm(client, False)
     exhaust(client, headers=_headers(anonymous))
@@ -246,7 +246,7 @@ def test_an_invalid_submission_is_not_counted(client: Client) -> None:
     """An invalid submission is not counted.
 
     Args:
-        client: Client that requests the screens under test.
+        client: Client that posts the requests under test.
     """
     for _ in range(LOGIN_ATTEMPT_LIMIT + 1):
         assert client.post(reverse("todo:login"), {}).status_code == 422
@@ -261,7 +261,7 @@ def test_rotating_usernames_share_one_address_budget(
     """Rotating usernames share one address budget.
 
     Args:
-        client: Client that requests the screens under test.
+        client: Client that posts the requests under test.
         user: Signed-in user who owns the data in this test.
     """
     for index in range(ADDRESS_ATTEMPT_LIMIT):
@@ -281,7 +281,7 @@ def test_a_tripped_bucket_survives_a_flood_of_junk_usernames(
     """A tripped bucket survives a flood of junk usernames.
 
     Args:
-        client: Client that requests the screens under test.
+        client: Client that posts the requests under test.
         user: Signed-in user who owns the data in this test.
     """
     # LocMemCache culls the least recently used entries once it is full, and the test
@@ -314,7 +314,7 @@ def test_a_success_gives_back_its_own_address_claim_and_no_failure(
     """A success gives back its own address claim and no failure.
 
     Args:
-        client: Client that requests the screens under test.
+        client: Client that posts the requests under test.
         user: Signed-in user who owns the data in this test.
     """
     for index in range(ADDRESS_ATTEMPT_LIMIT - 1):
@@ -334,8 +334,8 @@ def test_sign_ins_that_succeed_never_exhaust_the_address_budget(
     """Sign-ins that succeed never exhaust the address budget.
 
     Args:
-        client: Client that requests the screens under test.
-        user: Signed-in user who owns the data in this test.
+        client: Client that posts the requests under test.
+        user: Account whose sign-in the test attempts.
     """
     # Everybody behind one NAT shares an address, so counting its successes locked all
     # of them out once the office had signed in 100 times in a quarter of an hour.
@@ -350,7 +350,7 @@ def test_a_refund_after_the_window_ended_buys_no_extra_attempt(
     """A refund after the window ended buys no extra attempt.
 
     Args:
-        caplog: Captures the log records emitted by this test.
+        caplog: Captures the logs to check the throttle warned about nothing.
     """
     request = RequestFactory().post("/hv/login/")
     assert claim_password_attempt(request, "ada")
@@ -445,8 +445,8 @@ def test_a_success_clears_only_the_account_that_signed_in(
     """A success clears only the account that signed in.
 
     Args:
-        client: Client that requests the screens under test.
-        user: Signed-in user who owns the data in this test.
+        client: Client that posts the requests under test.
+        user: Account whose sign-in the test attempts.
         other_user: Second user whose data must stay isolated from the first.
     """
     exhaust(client, "grace")
@@ -662,7 +662,7 @@ def test_the_admin_login_is_throttled_before_authenticate(
     """The admin login is throttled before authenticate.
 
     Args:
-        client: Client that requests the screens under test.
+        client: Client that posts the requests under test.
         staff: Staff user who signs in to the admin.
     """
     for _ in range(LOGIN_ATTEMPT_LIMIT):
@@ -682,7 +682,7 @@ def test_the_admin_and_the_app_draw_on_one_budget(
     """The admin and the app draw on one budget.
 
     Args:
-        client: Client that requests the screens under test.
+        client: Client that posts the requests under test.
         staff: Staff user who signs in to the admin.
     """
     for _ in range(LOGIN_ATTEMPT_LIMIT // 2):
@@ -699,7 +699,7 @@ def test_an_admin_success_clears_the_account_counter(
     """An admin success clears the account counter.
 
     Args:
-        client: Client that requests the screens under test.
+        client: Client that posts the requests under test.
         staff: Staff user who signs in to the admin.
     """
     for _ in range(LOGIN_ATTEMPT_LIMIT - 1):
@@ -719,7 +719,7 @@ def test_an_admin_success_gives_back_its_address_claim_too(
     """An admin success gives back its address claim too.
 
     Args:
-        client: Client that requests the screens under test.
+        client: Client that posts the requests under test.
         staff: Staff user who signs in to the admin.
         monkeypatch: Patches the address attempt limit down to three.
     """
@@ -736,7 +736,7 @@ def test_an_incomplete_admin_submission_is_not_counted(
     """An incomplete admin submission is not counted.
 
     Args:
-        client: Client that requests the screens under test.
+        client: Client that posts the requests under test.
         staff: Staff user who signs in to the admin.
     """
     for _ in range(LOGIN_ATTEMPT_LIMIT + 1):
@@ -800,7 +800,7 @@ def test_a_throttled_biometric_attempt_never_reaches_the_token_lookup(
     """A throttled biometric attempt never reaches the token lookup.
 
     Args:
-        client: Client that requests the screens under test.
+        client: Client that posts the requests under test.
     """
 
     def unlock() -> HttpResponse:
@@ -827,7 +827,7 @@ def dead_cache(settings: Settings, request: pytest.FixtureRequest) -> None:
     every call quietly answers None instead.
 
     Args:
-        settings: Django settings overridden by this test.
+        settings: Points the default cache at an unreachable Redis.
         request: Pytest request whose parameter sets whether the cache ignores errors.
     """
     settings.CACHES = {
@@ -867,10 +867,10 @@ def test_a_dead_cache_never_blocks_a_password_sign_in(
     """A dead cache never blocks a password sign-in.
 
     Args:
-        client: Client that requests the screens under test.
-        user: Signed-in user who owns the data in this test.
+        client: Client that posts the requests under test.
+        user: Account whose sign-in the test attempts.
         dead_cache: Cache that cannot answer.
-        caplog: Captures the log records emitted by this test.
+        caplog: Captures the throttle warning logged for the dead cache.
     """
     assert attempt(client).status_code == 422
     response = attempt(client, password="correct-horse")
@@ -889,10 +889,10 @@ def test_the_warning_for_a_dead_cache_carries_no_secret(
     """The warning for a dead cache carries no secret.
 
     Args:
-        client: Client that requests the screens under test.
+        client: Client that posts the requests under test.
         user: Signed-in user who owns the data in this test.
         dead_cache: Cache that cannot answer.
-        caplog: Captures the log records emitted by this test.
+        caplog: Captures the throttle warning to check it holds no secret.
     """
     attempt(client, password="correct-horse")
 
@@ -910,7 +910,7 @@ def test_a_refund_the_cache_cannot_take_is_skipped_with_a_warning(
     """A refund the cache cannot take is skipped with a warning.
 
     Args:
-        caplog: Captures the log records emitted by this test.
+        caplog: Captures the throttle warning logged for the skipped refund.
     """
     request = post_from("10.1.1.1")
 
@@ -928,8 +928,8 @@ def test_a_dead_cache_never_blocks_a_biometric_unlock(
     """A dead cache never blocks a biometric unlock.
 
     Args:
-        client: Client that requests the screens under test.
-        user: Signed-in user who owns the data in this test.
+        client: Client that posts the requests under test.
+        user: Account whose sign-in the test attempts.
         dead_cache: Cache that cannot answer.
     """
     raw = issue_biometric_token(user=user)
@@ -946,7 +946,7 @@ def test_a_dead_cache_never_blocks_the_admin_login(
     """A dead cache never blocks the admin login.
 
     Args:
-        client: Client that requests the screens under test.
+        client: Client that posts the requests under test.
         staff: Staff user who signs in to the admin.
         dead_cache: Cache that cannot answer.
     """
