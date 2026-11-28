@@ -34,7 +34,7 @@ def test_credential_is_one_per_user_and_never_exposes_the_raw_token(
     """Credential is one per user and never exposes the raw token.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
     """
     raw = "not-a-real-token"
     credential = BiometricCredential.objects.create(
@@ -55,7 +55,7 @@ def test_credential_hash_is_unique_across_users(
     """Credential hash is unique across users.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
         other_user: Second user whose data must stay isolated from the first.
     """
     shared = hashlib.sha256(b"collision").hexdigest()
@@ -69,7 +69,7 @@ def test_credential_is_deleted_with_its_user(user: AbstractUser) -> None:
     """Credential is deleted with its user.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
     """
     BiometricCredential.objects.create(user=user, token_hash="a" * 64)
     user.delete()
@@ -83,7 +83,7 @@ def test_credential_starts_unused_and_records_a_creation_time(
     """Credential starts unused and records a creation time.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
     """
     credential = BiometricCredential.objects.create(user=user, token_hash="b" * 64)
 
@@ -115,7 +115,7 @@ def test_issue_rotates_in_place_and_kills_the_previous_token(
     """Issue rotates in place and kills the previous token.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
     """
     first = issue_biometric_token(user=user)
     second = issue_biometric_token(user=user)
@@ -132,7 +132,7 @@ def test_authenticate_returns_only_the_issuing_user(
     """Authenticate returns only the issuing user.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
         other_user: Second user whose data must stay isolated from the first.
     """
     mine = issue_biometric_token(user=user)
@@ -149,7 +149,7 @@ def test_authenticate_rejects_absent_and_wrong_tokens(
     """Authenticate rejects absent and wrong tokens.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
         bad: Token the client presents, which must be refused.
     """
     issue_biometric_token(user=user)
@@ -161,7 +161,7 @@ def test_authenticate_rejects_a_revoked_token(user: AbstractUser) -> None:
     """Authenticate rejects a revoked token.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
     """
     raw = issue_biometric_token(user=user)
     revoke_biometric_token(user=user)
@@ -174,7 +174,7 @@ def test_revoke_is_idempotent_when_no_credential_exists(user: AbstractUser) -> N
     """Revoke is idempotent when no credential exists.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
     """
     revoke_biometric_token(user=user)
 
@@ -185,7 +185,7 @@ def test_authenticate_rejects_and_deletes_an_expired_token(user: AbstractUser) -
     """Authenticate rejects and deletes an expired token.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
     """
     raw = issue_biometric_token(user=user)
     BiometricCredential.objects.update(
@@ -271,7 +271,7 @@ def test_changing_the_password_revokes_the_device_credential(
     """Changing the password revokes the device credential.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
     """
     # Changing the password is the standard "I think I am compromised" response, and
     # Django's session auth hash already ends every live session. Without this the
@@ -290,8 +290,8 @@ def test_the_unlock_endpoint_refuses_a_credential_issued_before_a_password_chang
     """The unlock endpoint refuses a credential issued before a password change.
 
     Args:
-        client: Client that requests the screens under test.
-        user: Signed-in user who owns the data in this test.
+        client: Client that posts the requests under test.
+        user: Account whose sign-in the test attempts.
     """
     raw = issue_biometric_token(user=user)
     user.set_password("a-brand-new-password")
@@ -326,8 +326,8 @@ def test_the_unlock_endpoint_refuses_a_deactivated_account_and_wipes_the_device(
     """The unlock endpoint refuses a deactivated account and wipes the device.
 
     Args:
-        client: Client that requests the screens under test.
-        user: Signed-in user who owns the data in this test.
+        client: Client that posts the requests under test.
+        user: Account whose sign-in the test attempts.
     """
     raw = issue_biometric_token(user=user)
     user.is_active = False
@@ -349,7 +349,7 @@ def test_an_untouched_password_leaves_the_credential_working(
     """An untouched password leaves the credential working.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
     """
     raw = issue_biometric_token(user=user)
     user.save()
@@ -409,8 +409,8 @@ def test_biometric_login_creates_a_session_and_rotates_the_token(
     """Biometric login creates a session and rotates the token.
 
     Args:
-        client: Client that requests the screens under test.
-        user: Signed-in user who owns the data in this test.
+        client: Client that posts the requests under test.
+        user: Account whose sign-in the test attempts.
     """
     raw = issue_biometric_token(user=user)
 
@@ -437,8 +437,8 @@ def test_biometric_login_rejects_a_token_belonging_to_nobody(
     """Biometric login rejects a token belonging to nobody.
 
     Args:
-        client: Client that requests the screens under test.
-        user: Signed-in user who owns the data in this test.
+        client: Client that posts the requests under test.
+        user: Account whose sign-in the test attempts.
     """
     issue_biometric_token(user=user)
 
@@ -460,8 +460,8 @@ def test_biometric_login_rejects_a_revoked_token(
     """Biometric login rejects a revoked token.
 
     Args:
-        client: Client that requests the screens under test.
-        user: Signed-in user who owns the data in this test.
+        client: Client that posts the requests under test.
+        user: Account whose sign-in the test attempts.
     """
     raw = issue_biometric_token(user=user)
     revoke_biometric_token(user=user)
@@ -478,8 +478,8 @@ def test_biometric_login_rejects_an_absent_token(
     """Biometric login rejects an absent token.
 
     Args:
-        client: Client that requests the screens under test.
-        user: Signed-in user who owns the data in this test.
+        client: Client that posts the requests under test.
+        user: Account whose sign-in the test attempts.
     """
     issue_biometric_token(user=user)
 
@@ -495,8 +495,8 @@ def test_biometric_login_never_signs_in_the_wrong_user(
     """Biometric login never signs in the wrong user.
 
     Args:
-        client: Client that requests the screens under test.
-        user: Signed-in user who owns the data in this test.
+        client: Client that posts the requests under test.
+        user: Account whose sign-in the test attempts.
         other_user: Second user whose data must stay isolated from the first.
     """
     issue_biometric_token(user=user)
@@ -548,8 +548,8 @@ def test_biometric_login_throttles_repeated_attempts(
     """Biometric login throttles repeated attempts.
 
     Args:
-        client: Client that requests the screens under test.
-        user: Signed-in user who owns the data in this test.
+        client: Client that posts the requests under test.
+        user: Account whose sign-in the test attempts.
     """
     for _ in range(BIOMETRIC_ATTEMPT_LIMIT):
         response = client.post(
@@ -575,7 +575,7 @@ def test_password_login_issues_no_token_without_opt_in(
     """Password login issues no token without opt in.
 
     Args:
-        client: Client that requests the screens under test.
+        client: Client that posts the requests under test.
         user: Signed-in user who owns the data in this test.
     """
     response = _password_login(client)
@@ -594,7 +594,7 @@ def test_password_login_without_opt_in_revokes_a_previous_enrolment(
     """Password login without opt in revokes a previous enrolment.
 
     Args:
-        client: Client that requests the screens under test.
+        client: Client that posts the requests under test.
         user: Signed-in user who owns the data in this test.
     """
     _password_login(client, enable_biometrics="on")
@@ -614,7 +614,7 @@ def test_another_users_password_login_wipes_the_device_key(
     """Another users password login wipes the device key.
 
     Args:
-        client: Client that requests the screens under test.
+        client: Client that posts the requests under test.
         user: Signed-in user who owns the data in this test.
         other_user: Second user whose data must stay isolated from the first.
     """
@@ -637,7 +637,7 @@ def test_another_users_password_login_re_keys_the_device_slot(
     """Another users password login re keys the device slot.
 
     Args:
-        client: Client that requests the screens under test.
+        client: Client that posts the requests under test.
         user: Signed-in user who owns the data in this test.
         other_user: Second user whose data must stay isolated from the first.
     """
@@ -668,7 +668,7 @@ def test_password_login_issues_a_token_when_the_user_opts_in(
     """Password login issues a token when the user opts in.
 
     Args:
-        client: Client that requests the screens under test.
+        client: Client that posts the requests under test.
         user: Signed-in user who owns the data in this test.
     """
     response = _password_login(client, enable_biometrics="on")
@@ -689,7 +689,7 @@ def test_opting_in_again_after_the_credential_expired_issues_a_usable_token(
     """Opting in again after the credential expired issues a usable token.
 
     Args:
-        client: Client that requests the screens under test.
+        client: Client that requests the screens under test and posts to them.
         user: Signed-in user who owns the data in this test.
     """
     issue_biometric_token(user=user)
@@ -716,8 +716,8 @@ def test_unlocking_by_biometrics_does_not_restart_the_lifetime(
     """Unlocking by biometrics does not restart the lifetime.
 
     Args:
-        client: Client that requests the screens under test.
-        user: Signed-in user who owns the data in this test.
+        client: Client that requests the screens under test and posts to them.
+        user: Account whose sign-in the test attempts.
     """
     raw = issue_biometric_token(user=user)
     issued_at = timezone.now() - BIOMETRIC_TOKEN_TTL + timedelta(hours=1)
@@ -736,7 +736,7 @@ def test_password_login_never_stores_the_issued_token_in_the_database(
     """Password login never stores the issued token in the database.
 
     Args:
-        client: Client that requests the screens under test.
+        client: Client that requests the screens under test and posts to them.
         user: Signed-in user who owns the data in this test.
     """
     response = _password_login(client, enable_biometrics="on")
@@ -754,8 +754,8 @@ def test_failed_password_login_issues_nothing(
     """Failed password login issues nothing.
 
     Args:
-        client: Client that requests the screens under test.
-        user: Signed-in user who owns the data in this test.
+        client: Client that posts the requests under test.
+        user: Account whose sign-in the test attempts.
     """
     response = client.post(
         reverse("todo:login"),
@@ -772,7 +772,7 @@ def test_logout_keeps_the_enrolment_and_the_device_key(
     """Logout keeps the enrolment and the device key.
 
     Args:
-        client: Client that requests the screens under test.
+        client: Client that posts the requests under test.
         user: Signed-in user who owns the data in this test.
     """
     # Signing out is a SESSION action, not a device action. Revoking here made the
@@ -793,7 +793,7 @@ def test_logout_without_a_session_leaves_the_device_alone(client: Client) -> Non
     """Logout without a session leaves the device alone.
 
     Args:
-        client: Client that requests the screens under test.
+        client: Client that posts the requests under test.
     """
     response = client.post(reverse("todo:logout"))
     root = ElementTree.fromstring(response.content)
@@ -807,7 +807,7 @@ def test_the_kept_token_still_unlocks_after_logout(
     """The kept token still unlocks after logout.
 
     Args:
-        client: Client that requests the screens under test.
+        client: Client that posts the requests under test.
         user: Signed-in user who owns the data in this test.
     """
     # The owner's exact report: enable biometrics, sign out, and the phone can no
@@ -833,9 +833,9 @@ def test_the_raw_token_is_never_written_to_the_logs(
     """The raw token is never written to the logs.
 
     Args:
-        client: Client that requests the screens under test.
+        client: Client that requests the screens under test and posts to them.
         user: Signed-in user who owns the data in this test.
-        caplog: Captures the log records emitted by this test.
+        caplog: Captures every log record to check the raw token never appears in them.
     """
     with caplog.at_level(0):
         response = _password_login(client, enable_biometrics="on")
@@ -1104,8 +1104,8 @@ def test_the_rejected_panel_wipes_the_device_but_still_offers_re_enrolment(
     """The rejected panel wipes the device but still offers re enrolment.
 
     Args:
-        client: Client that requests the screens under test.
-        user: Signed-in user who owns the data in this test.
+        client: Client that posts the requests under test.
+        user: Account whose sign-in the test attempts.
     """
     response = client.post(
         reverse("todo:biometric-login"), {"biometric_token": "wrong"}
@@ -1130,8 +1130,8 @@ def test_the_throttled_panel_leaves_the_device_credential_alone(
     """The throttled panel leaves the device credential alone.
 
     Args:
-        client: Client that requests the screens under test.
-        user: Signed-in user who owns the data in this test.
+        client: Client that posts the requests under test.
+        user: Account whose sign-in the test attempts.
     """
     _throttle("wrong")
 
@@ -1153,8 +1153,8 @@ def test_a_rejected_token_never_throttles_a_different_credential(
     """A rejected token never throttles a different credential.
 
     Args:
-        client: Client that requests the screens under test.
-        user: Signed-in user who owns the data in this test.
+        client: Client that posts the requests under test.
+        user: Account whose sign-in the test attempts.
     """
     # The bucket is per presented token. Keyed on REMOTE_ADDR alone, one client
     # burning ten garbage tokens locked out every user behind the same proxy or NAT
@@ -1180,8 +1180,8 @@ def test_biometric_login_names_its_backend_so_extra_backends_cannot_break_it(
     """Biometric login names its backend so extra backends cannot break it.
 
     Args:
-        client: Client that requests the screens under test.
-        user: Signed-in user who owns the data in this test.
+        client: Client that posts the requests under test.
+        user: Account whose sign-in the test attempts.
     """
     raw = issue_biometric_token(user=user)
 
@@ -1198,7 +1198,7 @@ def test_reset_panels_are_bare_fragments_using_only_screen_styles(
     """Reset panels are bare fragments using only screen styles.
 
     Args:
-        client: Client that requests the screens under test.
+        client: Client that requests the screens under test and posts to them.
         status: HTTP status the login panel answers with.
     """
     if status == 429:
@@ -1239,7 +1239,7 @@ def test_the_login_transition_is_bare_and_carries_the_token(
     """The login transition is bare and carries the token.
 
     Args:
-        client: Client that requests the screens under test.
+        client: Client that posts the requests under test.
         user: Signed-in user who owns the data in this test.
     """
     root = ElementTree.fromstring(
@@ -1256,7 +1256,7 @@ def test_the_logout_transition_is_bare_and_touches_no_device_key(
     """The logout transition is bare and touches no device key.
 
     Args:
-        client: Client that requests the screens under test.
+        client: Client that posts the requests under test.
         user: Signed-in user who owns the data in this test.
     """
     _password_login(client, enable_biometrics="on")
@@ -1372,7 +1372,7 @@ def test_saving_with_the_switch_off_revokes_the_credential_and_wipes_the_device(
     """Saving with the switch off revokes the credential and wipes the device.
 
     Args:
-        client: Client that requests the screens under test.
+        client: Client that posts the requests under test.
         user: Signed-in user who owns the data in this test.
     """
     raw = issue_biometric_token(user=user)
@@ -1398,7 +1398,7 @@ def test_a_422_hands_back_the_switch_position_the_user_posted(
     """A 422 hands back the switch position the user posted.
 
     Args:
-        client: Client that requests the screens under test.
+        client: Client that posts the requests under test.
         user: Signed-in user who owns the data in this test.
         other_user: Second user whose data must stay isolated from the first.
     """
@@ -1428,7 +1428,7 @@ def test_saving_with_the_switch_left_on_touches_nothing(
     """Saving with the switch left on touches nothing.
 
     Args:
-        client: Client that requests the screens under test.
+        client: Client that posts the requests under test.
         user: Signed-in user who owns the data in this test.
     """
     raw = issue_biometric_token(user=user)
@@ -1446,7 +1446,7 @@ def test_a_body_that_never_carried_the_switch_is_not_read_as_turning_it_off(
     """A body that never carried the switch is not read as turning it off.
 
     Args:
-        client: Client that requests the screens under test.
+        client: Client that posts the requests under test.
         user: Signed-in user who owns the data in this test.
     """
     # Absence is NOT the marker, and it cannot be: getNameValueFormInputValues
@@ -1488,7 +1488,7 @@ def test_saving_the_switch_off_twice_is_idempotent(
     """Saving the switch off twice is idempotent.
 
     Args:
-        client: Client that requests the screens under test.
+        client: Client that posts the requests under test.
         user: Signed-in user who owns the data in this test.
     """
     # The first save has to actually DELETE a row, or the second one is not the
@@ -1576,8 +1576,8 @@ def test_a_rejected_password_echoes_the_optin_switch_the_user_flipped(
     """A rejected password echoes the optin switch the user flipped.
 
     Args:
-        client: Client that requests the screens under test.
-        user: Signed-in user who owns the data in this test.
+        client: Client that posts the requests under test.
+        user: Account whose sign-in the test attempts.
     """
     # Safe for exactly the reason the rejected-token panel already pre-selects it:
     # the person retrying the password is the person who just flipped this switch.
@@ -1600,8 +1600,8 @@ def test_a_rejected_password_leaves_the_optin_switch_off_when_it_was_off(
     """A rejected password leaves the optin switch off when it was off.
 
     Args:
-        client: Client that requests the screens under test.
-        user: Signed-in user who owns the data in this test.
+        client: Client that posts the requests under test.
+        user: Account whose sign-in the test attempts.
     """
     root = _panel_root(
         client.post(reverse("todo:login"), {"username": "ada", "password": "wrong"}),
@@ -1637,8 +1637,8 @@ def test_the_rejected_panel_pre_selects_the_optin_switch(
     """The rejected panel pre selects the optin switch.
 
     Args:
-        client: Client that requests the screens under test.
-        user: Signed-in user who owns the data in this test.
+        client: Client that posts the requests under test.
+        user: Account whose sign-in the test attempts.
     """
     # This panel only exists in response to a presented token, so the user
     # demonstrably wanted biometrics. Leaving the switch off turned one rejected
@@ -1656,8 +1656,8 @@ def test_the_throttled_panel_leaves_the_optin_switch_off(
     """The throttled panel leaves the optin switch off.
 
     Args:
-        client: Client that requests the screens under test.
-        user: Signed-in user who owns the data in this test.
+        client: Client that posts the requests under test.
+        user: Account whose sign-in the test attempts.
     """
     # A rate-limited request says nothing about whether the user wanted biometrics,
     # and nothing else pre-selects the switch, so enrolling stays an explicit act.
@@ -1676,7 +1676,7 @@ def test_an_expired_credential_sends_the_user_to_a_pre_selected_reset_panel(
     """An expired credential sends the user to a pre selected reset panel.
 
     Args:
-        client: Client that requests the screens under test.
+        client: Client that posts the requests under test.
         user: Signed-in user who owns the data in this test.
     """
     raw = issue_biometric_token(user=user)

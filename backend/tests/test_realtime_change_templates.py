@@ -315,7 +315,7 @@ def test_422_panel_preserves_current_category_precision_and_draft(
     """A 422 panel preserves the current category precision and the draft.
 
     Args:
-        client: Client that requests the screens under test.
+        client: Client that requests the screens under test and posts to them.
         user: Signed-in user who owns the data in this test.
         editing: Whether the panel edits an existing category.
         v2: Whether the request negotiates the v2 changes feature.

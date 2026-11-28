@@ -56,8 +56,9 @@ def published(
     """Enable realtime and record every notification instead of publishing it.
 
     Args:
-        settings: Django settings overridden by this test.
-        monkeypatch: Patches the code under test for this test.
+        settings: Enables realtime with the shared test configuration.
+        monkeypatch: Replaces the publisher with one that records each config and
+            intent.
 
     Returns:
         The config and intent pairs recorded by the patched publisher.
@@ -103,7 +104,7 @@ def test_services_publish_only_after_commit(
     """Services publish their notification only after the transaction commits.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
         published: Notifications captured instead of being published, as config and
         intent pairs.
         django_capture_on_commit_callbacks: Captures and runs the on_commit callbacks of
@@ -147,7 +148,7 @@ def test_nested_rollback_and_outer_rollback_drop_intents(
     """A nested rollback and an outer rollback both drop the pending intents.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
         published: Notifications captured instead of being published, as config and
         intent pairs.
         django_capture_on_commit_callbacks: Captures and runs the on_commit callbacks of
@@ -264,7 +265,7 @@ def test_partial_save_uses_persisted_owner_not_unsaved_memory(
     """A partial save targets the persisted owner, not the unsaved in-memory one.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
         other_user: Second user whose data must stay isolated from the first.
         published: Notifications captured instead of being published, as config and
         intent pairs.
@@ -293,7 +294,7 @@ def test_delete_uses_persisted_owner_and_captures_before_pk_cleared(
     """A delete targets the persisted owner, captured before the primary key clears.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
         other_user: Second user whose data must stay isolated from the first.
         published: Notifications captured instead of being published, as config and
         intent pairs.
@@ -396,7 +397,7 @@ def test_category_create_and_update_only_categories(
     """Creating and updating a category invalidates only categories.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
         published: Notifications captured instead of being published, as config and
         intent pairs.
         django_capture_on_commit_callbacks: Captures and runs the on_commit callbacks of
@@ -418,8 +419,8 @@ def test_disabled_preserves_query_count_and_never_publishes(
     """With realtime disabled, the query count is unchanged and nothing is published.
 
     Args:
-        user: Signed-in user who owns the data in this test.
-        settings: Django settings overridden by this test.
+        user: User who owns the records this test creates.
+        settings: Switches realtime off.
         published: Notifications captured instead of being published, as config and
         intent pairs.
         django_assert_num_queries: Asserts the exact number of queries the block runs.
@@ -441,7 +442,7 @@ def test_raw_fixture_save_does_not_notify(
     """A raw fixture save does not notify.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
         published: Notifications captured instead of being published, as config and
         intent pairs.
         django_capture_on_commit_callbacks: Captures and runs the on_commit callbacks of
@@ -549,7 +550,7 @@ def test_callback_copies_values_and_alias_before_mutation(
     Args:
         published: Notifications captured instead of being published, as config and
         intent pairs.
-        monkeypatch: Patches the code under test for this test.
+        monkeypatch: Replaces on_commit with a function that collects the callbacks.
     """
     from todo.realtime_notifications import notify_after_commit, private_topic
 
@@ -581,10 +582,10 @@ def test_publisher_failure_does_not_revert_committed_business(
     """A failing publisher does not revert the committed business change.
 
     Args:
-        user: Signed-in user who owns the data in this test.
-        settings: Django settings overridden by this test.
-        monkeypatch: Patches the code under test for this test.
-        caplog: Captures the log records emitted by this test.
+        user: User who owns the records this test creates.
+        settings: Enables realtime with the shared test configuration.
+        monkeypatch: Makes the publisher raise after the business write commits.
+        caplog: Captures the log text to check the failure is logged without any secret.
         django_capture_on_commit_callbacks: Captures and runs the on_commit callbacks of
         this test.
     """
@@ -610,8 +611,8 @@ def test_real_publisher_calls_public_broker_not_a_success_stub(
     """The real publisher calls the public broker instead of a success stub.
 
     Args:
-        settings: Django settings overridden by this test.
-        monkeypatch: Patches the code under test for this test.
+        settings: Enables realtime with the shared test configuration.
+        monkeypatch: Replaces the broker publish with a function that records its call.
     """
     from dj_hyperview.realtime import RedisBroker
 
@@ -647,7 +648,7 @@ def test_one_broker_serves_every_publish_and_every_stream_of_a_configuration(
     """One broker serves every publish and every stream of a configuration.
 
     Args:
-        settings: Django settings overridden by this test.
+        settings: Enables realtime with the shared test configuration.
     """
     from todo.realtime_config import get_broker, get_realtime_config
     from todo.realtime_views import _broker
@@ -667,8 +668,8 @@ def test_the_broker_is_constructed_once_not_per_publish_and_per_stream(
     """The broker is constructed once, not once per publish and per stream.
 
     Args:
-        settings: Django settings overridden by this test.
-        monkeypatch: Patches the code under test for this test.
+        settings: Enables realtime under the built-once namespace.
+        monkeypatch: Counts the broker constructions and silences its publishing.
         cold_broker_cache: Forgets the cached brokers before and after the test.
     """
     from dj_hyperview.realtime import RedisBroker
@@ -703,7 +704,7 @@ def test_a_different_configuration_gets_its_own_broker(settings: Settings) -> No
     """A different configuration gets its own broker.
 
     Args:
-        settings: Django settings overridden by this test.
+        settings: Enables realtime, then switches to another namespace.
     """
     from todo.realtime_config import get_broker, get_realtime_config
 
@@ -725,8 +726,9 @@ def test_publishing_reuses_the_cached_broker(
     """Publishing reuses the cached broker.
 
     Args:
-        settings: Django settings overridden by this test.
-        monkeypatch: Patches the code under test for this test.
+        settings: Enables realtime with the shared test configuration.
+        monkeypatch: Replaces the broker publish with a function that records the broker
+            used.
     """
     from dj_hyperview.realtime import RedisBroker
 
@@ -767,7 +769,7 @@ def test_invalid_configuration_rejected_without_network(
     """An invalid configuration is rejected without any network use.
 
     Args:
-        settings: Django settings overridden by this test.
+        settings: Sets the realtime setting to the parametrized invalid value.
         value: Realtime configuration under test.
     """
     from todo.realtime_config import get_realtime_config
@@ -783,7 +785,7 @@ def test_valid_configuration_does_not_expose_url_and_freezes(
     """A valid configuration neither exposes its URL nor stays mutable.
 
     Args:
-        settings: Django settings overridden by this test.
+        settings: Enables realtime with the shared test configuration.
     """
     from todo.realtime_config import get_realtime_config
 
@@ -931,7 +933,7 @@ def test_direct_disabled_notifications_and_template_signal_are_inert(
     """Direct notifications and the template signal are inert while realtime is off.
 
     Args:
-        settings: Django settings overridden by this test.
+        settings: Switches realtime off.
         published: Notifications captured instead of being published, as config and
         intent pairs.
     """
@@ -962,7 +964,7 @@ def test_invalid_redis_location_is_rejected_without_disclosing_it(
     """An invalid Redis location is rejected without disclosing it.
 
     Args:
-        settings: Django settings overridden by this test.
+        settings: Sets the realtime Redis URL to the parametrized invalid value.
         url: Redis location under test, or None when it is missing.
     """
     from todo.realtime_config import get_realtime_config
@@ -985,9 +987,9 @@ def test_save_failure_does_not_reuse_snapshot_after_disable(
     """A failed save does not reuse its snapshot after realtime is disabled.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
         other_user: Second user whose data must stay isolated from the first.
-        settings: Django settings overridden by this test.
+        settings: Switches realtime off.
         published: Notifications captured instead of being published, as config and
         intent pairs.
         django_capture_on_commit_callbacks: Captures and runs the on_commit callbacks of
@@ -1014,7 +1016,7 @@ def test_category_partial_owner_change_does_not_notify_unwritten_owner(
     """A partial category save does not notify an owner whose change was not written.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
         other_user: Second user whose data must stay isolated from the first.
         published: Notifications captured instead of being published, as config and
         intent pairs.
@@ -1041,7 +1043,7 @@ def test_bulk_sql_is_explicitly_outside_automatic_notifications(
     """Bulk SQL writes are explicitly outside the automatic notifications.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
         published: Notifications captured instead of being published, as config and
         intent pairs.
         django_capture_on_commit_callbacks: Captures and runs the on_commit callbacks of

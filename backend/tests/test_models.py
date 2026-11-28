@@ -27,7 +27,7 @@ def test_category_has_uuid_palette_and_user_scoped_case_insensitive_name(
     """A category has a UUID, a palette and a user-scoped, case-insensitive name.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
         other_user: Second user whose data must stay isolated from the first.
     """
     category = Category.objects.create(
@@ -46,7 +46,7 @@ def test_task_defaults_to_active_and_category_deletion_keeps_task(
     """A task defaults to active and category deletion keeps the task.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
     """
     category = Category.objects.create(
         user=user, name="Home", color=Category.Color.YELLOW
@@ -63,7 +63,7 @@ def test_task_completion_property(user: AbstractUser) -> None:
     """A task reports itself as completed once it has a completion time.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
     """
     task = Task.objects.create(
         user=user, title="Ship release", completed_at=timezone.now()
@@ -77,7 +77,7 @@ def test_task_rejects_category_owned_by_another_user(
     """A task rejects a category owned by another user.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
         other_user: Second user whose data must stay isolated from the first.
     """
     category = Category.objects.create(
@@ -92,7 +92,7 @@ def test_a_user_without_a_profile_row_resolves_to_none(user: AbstractUser) -> No
     """A user without a profile row resolves to None.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
     """
     # The whole preference stack leans on this: RelatedObjectDoesNotExist inherits
     # from AttributeError, so getattr swallows it and every pre-migration account
@@ -108,7 +108,7 @@ def test_a_new_profile_states_no_preference_at_all(user: AbstractUser) -> None:
     """A new profile states no preference at all.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
     """
     # Three preferences share ONE row, so a non-empty default on any field would be
     # written the moment a sibling field is set. A Spanish phone that switches to
@@ -125,7 +125,7 @@ def test_one_user_cannot_hold_two_profiles(user: AbstractUser) -> None:
     """One user cannot hold two profiles.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
     """
     from todo.models import Profile
 
@@ -138,7 +138,7 @@ def test_a_profile_names_the_user_it_belongs_to(user: AbstractUser) -> None:
     """A profile names the user it belongs to.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
     """
     from todo.models import Profile
 
@@ -151,7 +151,7 @@ def test_a_new_task_has_a_timed_deadline_unless_told_otherwise(
     """A new task has a timed deadline unless told otherwise.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
     """
     assert Task.objects.create(user=user, title="Call").due_all_day is False
 
@@ -211,7 +211,7 @@ def test_the_migration_turns_deadlines_at_local_midnight_into_all_day_ones(
     """The migration turns deadlines at local midnight into all-day ones.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
         other_user: Second user whose data must stay isolated from the first.
     """
     midnight = Task.objects.create(
@@ -247,7 +247,7 @@ def test_the_migration_keeps_the_day_when_the_clocks_change(user: AbstractUser) 
     """The migration keeps the day when the clocks change.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
     """
     # New York springs forward on 2026-03-08, so that local day is 23 hours long. A
     # deadline moved by a fixed 24 hours would land an hour into the NEXT day.
@@ -321,7 +321,7 @@ def test_reversing_the_migration_restores_the_start_of_the_day(
     """Reversing the migration restores the start of the day.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
     """
     task = Task.objects.create(
         user=user,
@@ -355,8 +355,8 @@ def test_reversing_keeps_the_flag_where_a_clock_change_swallows_midnight(
     """Reversing keeps the flag where a clock change swallows midnight.
 
     Args:
-        user: Signed-in user who owns the data in this test.
-        settings: Django settings overridden by this test.
+        user: User who owns the records this test creates.
+        settings: Sets the server time zone to Africa/Cairo.
     """
     # Cairo goes from 00:00 straight to 01:00 on 2026-04-24, so that day has no start.
     # Rebuilt at 00:00 the deadline reads 01:00, the forward migration (which only
@@ -398,7 +398,7 @@ def test_running_forwards_again_after_reversing_gives_back_the_same_rows(
     """Running forwards again after reversing gives back the same rows.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
     """
     # 0007 -> 0006 -> 0007 has to be exact, for the rows the migration moved and for
     # those the task form stored itself (the last instant of the day, already flagged).
@@ -442,7 +442,7 @@ def test_a_deadline_too_close_to_year_9999_stays_timed_instead_of_aborting(
     """A deadline too close to year 9999 stays timed instead of aborting.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
     """
     # 9999-12-31 00:00 in New York is a legal stored value, but the last instant of
     # that day is in year 10000 once converted to UTC. The update raised OverflowError,
@@ -469,7 +469,7 @@ def test_a_deadline_at_the_first_instant_of_year_1_stays_timed_instead_of_aborti
     """A deadline at the first instant of year 1 stays timed instead of aborting.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
     """
     # SQLite converts every row to local time to test its time of day, and the first
     # instant of year 1 has no reading west of Greenwich: that query failed with a
@@ -487,7 +487,7 @@ def test_the_year_9999_bound_is_exact(user: AbstractUser) -> None:
     """The year-9999 bound is exact.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
     """
     # Midnight on the last day of 9998 still has a UTC end of day; midnight on the
     # first day of 9999 is where the migration stops converting.
@@ -513,7 +513,7 @@ def test_reversing_skips_a_row_it_cannot_read_in_local_time_as_well(
     """Reversing skips a row it cannot read in local time as well.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
     """
     # An all-day flag set by hand on a row at the very start of the calendar, through
     # the Admin, must not abort the way back: it has no local reading west of Greenwich.
@@ -542,7 +542,7 @@ def test_migrate_converts_forwards_and_restores_backwards_the_way_it_really_runs
     """Migrate converts forwards and restores backwards the way it really runs.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
     """
     before = ("todo", "0006_task_due_all_day")
     after = ("todo", "0007_mark_all_day_deadlines")
@@ -603,8 +603,8 @@ def test_reversing_keeps_the_flag_where_the_start_would_fall_below_year_1(
     """Reversing keeps the flag where the start would fall below year 1.
 
     Args:
-        user: Signed-in user who owns the data in this test.
-        settings: Django settings overridden by this test.
+        user: User who owns the records this test creates.
+        settings: Sets the server time zone to America/New_York.
     """
     # The end of 0001-01-01 in New York is 0001-01-02 04:56 UTC, so the row is read,
     # but its day starts at 0001-01-01 04:56 UTC: below what the forward migration
@@ -652,8 +652,8 @@ def test_the_migration_ends_a_clock_change_day_where_the_task_form_does(
     """The migration ends a clock-change day where the task form does.
 
     Args:
-        user: Signed-in user who owns the data in this test.
-        settings: Django settings overridden by this test.
+        user: User who owns the records this test creates.
+        settings: Sets the server time zone to the parametrized zone.
         zone: Time zone the deadline is evaluated in.
         day: Calendar day with a clock change.
     """

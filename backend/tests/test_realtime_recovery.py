@@ -435,7 +435,7 @@ def test_neutral_render_failure_cannot_return_debug_request_data(
 
     Args:
         user: Signed-in user who owns the data in this test.
-        settings: Django settings overridden by this test.
+        settings: Turns Django debug mode on.
     """
     settings.DEBUG = True
     client = Client(raise_request_exception=False)
@@ -530,7 +530,7 @@ def test_original_session_csrf_storage_is_not_copied_into_render_context(
 
     Args:
         user: Signed-in user who owns the data in this test.
-        settings: Django settings overridden by this test.
+        settings: Stores the CSRF token in the session instead of a cookie.
     """
     settings.CSRF_USE_SESSIONS = True
     client = Client(enforce_csrf_checks=True)

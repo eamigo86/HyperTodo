@@ -187,10 +187,12 @@ def test_normal_db_about_commit_hint_and_rollback_refresh(
     """The normal database publishes after commit and refreshes after a rollback.
 
     Args:
-        settings: Django settings overridden by this test.
+        settings: Copies the Hyperview settings without the cache and checks the
+            sources.
         client: Client that requests the screens under test.
         user: Signed-in user who owns the data in this test.
-        monkeypatch: Patches the code under test for this test.
+        monkeypatch: Replaces the publisher with one that records each config and
+            intent.
         django_capture_on_commit_callbacks: Captures and runs the on_commit callbacks of
         this test.
     """

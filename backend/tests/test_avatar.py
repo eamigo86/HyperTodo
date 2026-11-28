@@ -460,7 +460,7 @@ def test_a_large_jpeg_is_decoded_at_a_reduced_size(
     """A large jpeg is decoded at a reduced size.
 
     Args:
-        monkeypatch: Patches the code under test for this test.
+        monkeypatch: Spies on the avatar normaliser to record the size it is handed.
     """
     # The JPEG decoder can scale by 1/2, 1/4 or 1/8 while it decodes (Image.draft), so
     # a big photo never has to exist at full size. What the normaliser is handed is
@@ -563,7 +563,8 @@ def test_running_out_of_memory_or_stack_is_not_called_a_bad_image(
     """Running out of memory or stack is not called a bad image.
 
     Args:
-        monkeypatch: Patches the code under test for this test.
+        monkeypatch: Makes the avatar normaliser raise the parametrized resource
+            failure.
         failure: Exception class the patched code raises.
     """
 
@@ -625,7 +626,7 @@ def test_a_file_that_breaks_pillow_is_refused_and_only_traced_at_debug(
     Args:
         make: Builds the damaged file the test submits.
         raised: Exception class Pillow raises for that file.
-        caplog: Captures the log records emitted by this test.
+        caplog: Captures the debug record logged for the crafted file.
     """
     raw = make()
 
@@ -669,7 +670,7 @@ def test_an_ordinary_bad_upload_is_refused_without_a_warning(
 
     Args:
         make: Builds the damaged file the test submits.
-        caplog: Captures the log records emitted by this test.
+        caplog: Captures warnings to check that none is logged for the bad upload.
     """
     # The commonest bad upload is not a crafted one: a document, a renamed file, a
     # photo cut short by a bad connection. Pillow refuses each by name, and a WARNING
@@ -709,8 +710,8 @@ def test_whatever_pillow_itself_raises_on_a_bad_file_is_not_a_warning(
     """Whatever pillow itself raises on a bad file is not a warning.
 
     Args:
-        monkeypatch: Patches the code under test for this test.
-        caplog: Captures the log records emitted by this test.
+        monkeypatch: Makes the avatar normaliser raise the failure from inside Pillow.
+        caplog: Captures warnings to check that none is logged for the Pillow failure.
         failure: Exception class the patched code raises.
     """
     monkeypatch.setattr(forms, "_normalised_avatar", raised_inside_pillow(failure))
@@ -730,8 +731,9 @@ def test_the_same_failure_raised_by_our_own_code_is_a_warning(
     """The same failure raised by our own code is a warning.
 
     Args:
-        monkeypatch: Patches the code under test for this test.
-        caplog: Captures the log records emitted by this test.
+        monkeypatch: Makes the avatar normaliser raise the failure as if our own code
+            had a bug.
+        caplog: Captures the warning logged for the re-encode failure.
         failure: Exception class the patched code raises.
     """
 
@@ -758,7 +760,7 @@ def test_a_refusal_the_form_chose_itself_is_not_logged_as_a_failure(
     """A refusal the form chose itself is not logged as a failure.
 
     Args:
-        caplog: Captures the log records emitted by this test.
+        caplog: Captures warnings to check that none is logged for the refusals.
     """
     bmp = BytesIO()
     Image.new("RGB", (8, 8)).save(bmp, "BMP")
@@ -934,8 +936,8 @@ def test_a_failed_cleanup_of_the_replaced_photo_never_costs_the_new_one(
 
     Args:
         user: Signed-in user who owns the data in this test.
-        monkeypatch: Patches the code under test for this test.
-        caplog: Captures the log records emitted by this test.
+        monkeypatch: Makes deleting the old avatar file raise an OSError.
+        caplog: Captures the log text that names the failed cleanup.
     """
     # on_commit callbacks run inside atomic().__exit__, which is INSIDE the view's
     # try block. A failure deleting the OLD file therefore used to land in the
@@ -972,8 +974,8 @@ def test_a_failed_profile_save_removes_the_file_written_before_it(
     """Compensate when FileField storage succeeds but the model save fails.
 
     Args:
-        user: Signed-in user who owns the data in this test.
-        monkeypatch: Patches the code under test for this test.
+        user: User who owns the records this test creates.
+        monkeypatch: Makes saving the profile with a new avatar raise a RuntimeError.
     """
     profile = Profile.objects.create(user=user)
     original_save = Profile.save
@@ -1000,7 +1002,7 @@ def test_a_failed_settings_transaction_removes_the_new_avatar(
 
     Args:
         user: Signed-in user who owns the data in this test.
-        monkeypatch: Patches the code under test for this test.
+        monkeypatch: Makes revoking the biometric token fail after the avatar is stored.
     """
     from todo import services
 
@@ -1833,7 +1835,7 @@ def test_storing_a_photo_leaves_the_writers_own_instance_holding_the_new_row(
     disappearing with the markup that used to expose it.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
     """
     # Walk it first, exactly as the theme context processor does on every render.
     Profile.objects.create(user=user)

@@ -35,6 +35,11 @@ import pytest
 REPOSITORY_ROOT = Path(__file__).parents[1]
 SCOPE = ("config", "manage.py", "todo", "tests")
 SKIPPED_PARTS = frozenset({"migrations", "__pycache__"})
+PLACEHOLDER_ARGS = (
+    "Patches the code under test for this test.",
+    "Django settings overridden by this test.",
+    "Captures the log records emitted by this test.",
+)
 
 Finding = tuple[int, str, str]
 
@@ -546,6 +551,11 @@ def check_unit(unit: Unit, path: str) -> list[tuple[str, str]]:
                 for m in entries(section["lines"])
                 if m.group(2)
             )
+            found.extend(
+                ("placeholder_arg", m.group(1))
+                for m in entries(section["lines"])
+                if m.string[m.end() :].strip() in PLACEHOLDER_ARGS
+            )
         if section["canon"] in ("Returns", "Yields"):
             first_line = next((x for x in section["lines"] if x.strip()), None)
             if first_line and looks_typed(first_line):
@@ -811,6 +821,13 @@ REPORTED = {
         + "def f() -> list[str]:\n"
         + "    '''x.\n\n    Returns:\n        list[str]: v.\n    '''\n"
         + "    return []\n",
+        "m.py",
+    ),
+    "placeholder_arg": (
+        D
+        + "def f(monkeypatch: int) -> None:\n"
+        + "    '''x.\n\n    Args:\n"
+        + "        monkeypatch: Patches the code under test for this test.\n    '''\n",
         "m.py",
     ),
     "exported_private_name": (

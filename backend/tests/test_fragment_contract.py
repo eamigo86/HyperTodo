@@ -188,7 +188,7 @@ def fixtures(user: AbstractUser) -> dict[str, str]:
     """Create one task and one category and return their ids.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
 
     Returns:
         Primary keys of the task and the category, as strings keyed by kind.

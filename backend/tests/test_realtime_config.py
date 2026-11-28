@@ -22,7 +22,7 @@ def remove_legacy_setting(settings: Settings) -> None:
     """Remove the legacy realtime setting so each test starts from the central one.
 
     Args:
-        settings: Django settings overridden by this test.
+        settings: Deletes the legacy realtime setting when it is present.
     """
     if hasattr(settings, "HYPERTODO_REALTIME"):
         del settings.HYPERTODO_REALTIME
@@ -45,7 +45,8 @@ def test_nested_config_preserves_schema_sources_and_immutable_snapshot(
     """The nested configuration keeps its sources and is an immutable snapshot.
 
     Args:
-        settings: Django settings overridden by this test.
+        settings: Replaces the realtime setting and compares the other Hyperview
+            settings.
     """
     from dj_hyperview import validate_hyperview_schema
     from dj_hyperview.conf import get_settings
@@ -84,7 +85,7 @@ def test_omitted_or_none_disables_without_database_session_policy(
     """An omitted or None configuration disables realtime with no session policy.
 
     Args:
-        settings: Django settings overridden by this test.
+        settings: Drops the realtime setting and switches sessions to signed cookies.
         present: Whether the realtime key stays in the settings with a None value
         instead of being omitted.
     """
@@ -104,7 +105,7 @@ def test_legacy_setting_is_rejected_even_when_central_config_exists(
     """The legacy setting is rejected even when the central configuration exists.
 
     Args:
-        settings: Django settings overridden by this test.
+        settings: Sets the legacy realtime setting to the parametrized value.
         value: Value given to the legacy setting.
     """
     settings.HYPERVIEW = {**settings.HYPERVIEW, "REALTIME": CONFIG.copy()}
@@ -119,7 +120,7 @@ def test_active_central_config_retains_database_session_policy(
     """An active central configuration retains the database session policy.
 
     Args:
-        settings: Django settings overridden by this test.
+        settings: Enables realtime and switches sessions to signed cookies.
     """
     settings.HYPERVIEW = {**settings.HYPERVIEW, "REALTIME": CONFIG.copy()}
     settings.SESSION_ENGINE = "django.contrib.sessions.backends.signed_cookies"

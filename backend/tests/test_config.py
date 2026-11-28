@@ -21,7 +21,7 @@ def test_csv_setting_normalizes_nonempty_values(
     """Csv setting normalizes nonempty values.
 
     Args:
-        monkeypatch: Patches the code under test for this test.
+        monkeypatch: Sets the TEST_HOSTS environment variable to a messy comma list.
     """
     monkeypatch.setenv(
         "TEST_HOSTS",
@@ -41,7 +41,7 @@ def test_csv_setting_uses_default_when_environment_value_is_absent(
     """Csv setting uses default when environment value is absent.
 
     Args:
-        monkeypatch: Patches the code under test for this test.
+        monkeypatch: Removes the TEST_HOSTS environment variable.
     """
     monkeypatch.delenv("TEST_HOSTS", raising=False)
 
@@ -346,7 +346,7 @@ def test_the_default_cache_holds_a_counter_through_a_flood_of_distinct_keys(
     """The default cache holds a counter through a flood of distinct keys.
 
     Args:
-        settings: Django settings overridden by this test.
+        settings: Replaces the default cache with a small named local-memory cache.
     """
     # LocMemCache keeps 300 entries unless told otherwise and then culls the least
     # recently used ones, so a few hundred junk keys used to evict a running sign-in

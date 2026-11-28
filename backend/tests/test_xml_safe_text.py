@@ -115,7 +115,7 @@ def test_the_forms_report_the_error_on_the_offending_field(user: AbstractUser) -
     """The forms report the error on the offending field.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
     """
     category = CategoryForm({"name": "a\x01", "color": "mint"}, user=user)
     task = TaskForm({"title": "a\x01", "notes": "b\x0cc"}, user=user)
@@ -144,7 +144,7 @@ def test_overlong_notes_are_refused_by_the_form(user: AbstractUser) -> None:
     """Overlong notes are refused by the form.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
     """
     assert TaskForm({"title": "ok", "notes": "n" * 10_000}, user=user).is_valid()
 
@@ -388,7 +388,7 @@ def test_the_data_migration_numbers_categories_that_now_collide(
     """The data migration numbers categories that now collide.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
         other_user: Second user whose data must stay isolated from the first.
     """
     first = Category.objects.create(user=user, name="a\x01b", color="mint")
@@ -430,7 +430,7 @@ def test_the_data_migration_reads_each_table_in_primary_key_chunks(
 
     Args:
         user: Signed-in user who owns the data in this test.
-        monkeypatch: Patches the code under test for this test.
+        monkeypatch: Sets the migration chunk size to two rows.
     """
     migration = importlib.import_module("todo.migrations.0005_clean_xml_illegal_text")
     monkeypatch.setattr(migration, "CHUNK", 2)
@@ -529,7 +529,7 @@ def test_the_admin_user_form_still_saves_ordinary_text(
 
     Args:
         admin_session: Client signed in as a superuser.
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
     """
     response = _change_user(
         admin_session,

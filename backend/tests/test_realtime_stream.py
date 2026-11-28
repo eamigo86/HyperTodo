@@ -45,7 +45,7 @@ def authenticated(
     Args:
         client: Client that requests the screens under test.
         user: Signed-in user who owns the data in this test.
-        settings: Django settings overridden by this test.
+        settings: Enables realtime with the shared test configuration.
 
     Returns:
         The client, the user, the stream request and the session binding.
@@ -149,7 +149,7 @@ def test_a_session_only_a_fallback_secret_verifies_is_not_rotated_or_deleted(
 
     Args:
         authenticated: Client, user, request and session binding of a signed-in session.
-        settings: Django settings overridden by this test.
+        settings: Moves the current secret key to the fallbacks and rotates the key.
     """
     from todo.realtime_auth import fresh_identity
     from todo.session_contract import session_binding
@@ -204,7 +204,7 @@ def test_each_identity_check_runs_off_the_callers_thread_and_closes_its_connecti
 
     Args:
         authenticated: Client, user, request and session binding of a signed-in session.
-        monkeypatch: Patches the code under test for this test.
+        monkeypatch: Spies on the identity check and on closing the old connections.
     """
     from todo import realtime_auth
 
@@ -238,7 +238,7 @@ def test_a_failing_identity_check_still_closes_its_connection(
     """A failing identity check still closes its database connection.
 
     Args:
-        monkeypatch: Patches the code under test for this test.
+        monkeypatch: Makes the identity check raise and records the connection closing.
     """
     from todo import realtime_auth
 
@@ -266,7 +266,7 @@ def test_open_streams_share_the_default_executor_for_their_identity_checks(
 
     Args:
         authenticated: Client, user, request and session binding of a signed-in session.
-        monkeypatch: Patches the code under test for this test.
+        monkeypatch: Spies on the session lookup to record the thread that runs it.
     """
     from todo import realtime_auth
 
@@ -312,7 +312,7 @@ def test_enabled_realtime_requires_actual_database_session_engine(
     """Enabled realtime requires the database session engine.
 
     Args:
-        settings: Django settings overridden by this test.
+        settings: Enables realtime, then sets the unsupported session engine.
         engine: Session backend that realtime does not support.
     """
     from todo.realtime_config import get_realtime_config
@@ -349,7 +349,7 @@ def test_route_specific_denials_before_broker(
 
     Args:
         authenticated: Client, user, request and session binding of a signed-in session.
-        settings: Django settings overridden by this test.
+        settings: Switches realtime off.
         case: Kind of denial the request is set up to trigger.
         status: Status code the request is expected to receive.
     """
@@ -402,7 +402,7 @@ def test_topics_are_server_selected_from_principal_and_template_sources(
 
     Args:
         authenticated: Client, user, request and session binding of a signed-in session.
-        settings: Django settings overridden by this test.
+        settings: Sets the template sources and reads the realtime topics from them.
     """
     from todo.realtime_auth import topics_for
     from todo.realtime_notifications import private_topic, ui_topic
@@ -922,7 +922,7 @@ def test_close_failure_still_releases_capability(
 
     Args:
         authenticated: Client, user, request and session binding of a signed-in session.
-        caplog: Captures the log records emitted by this test.
+        caplog: Captures the log text to check that no secret appears in it.
     """
     from todo.realtime_stream import Admissions, open_stream
 
@@ -1146,7 +1146,7 @@ def test_the_method_guard_finds_the_stream_whatever_the_script_name(
     """The method guard finds the stream whatever the script name is.
 
     Args:
-        settings: Django settings overridden by this test.
+        settings: Enables or disables realtime as parametrized.
         script_name: Script prefix the site is mounted under.
         enabled: Whether realtime is enabled in the settings.
         status: Status code the request is expected to receive.
@@ -1253,7 +1253,7 @@ def behind_a_tls_proxy(
 
     Args:
         authenticated: Client, user, request and session binding of a signed-in session.
-        settings: Django settings overridden by this test.
+        settings: Sets the allowed hosts and trusted origins of the TLS proxy.
 
     Returns:
         The authenticated session, with the proxy's host and trusted origin configured.
@@ -1366,7 +1366,7 @@ def test_an_origin_without_a_hostname_is_never_admitted(
     Args:
         behind_a_tls_proxy: Signed-in session whose request reached Django over plain
         http behind a TLS proxy.
-        settings: Django settings overridden by this test.
+        settings: Sets the trusted origins to an entry without a hostname.
         hostless: Origin that has a scheme but no hostname.
     """
     # urlsplit() reads "https://" as scheme https with host None, so the entry and
@@ -1388,7 +1388,7 @@ def test_a_trusted_entry_that_is_not_http_or_https_is_ignored(
     Args:
         behind_a_tls_proxy: Signed-in session whose request reached Django over plain
         http behind a TLS proxy.
-        settings: Django settings overridden by this test.
+        settings: Sets the trusted origins to an entry with an unsupported scheme.
         scheme: Scheme of the trusted origin entry that must be ignored.
     """
     origin = f"{scheme}://api.example.com"
@@ -1406,7 +1406,7 @@ def test_trusted_origins_are_matched_exactly_and_never_as_wildcards(
     Args:
         behind_a_tls_proxy: Signed-in session whose request reached Django over plain
         http behind a TLS proxy.
-        settings: Django settings overridden by this test.
+        settings: Sets the trusted origins to wildcard and malformed entries.
     """
     settings.CSRF_TRUSTED_ORIGINS = ["https://*.example.com", "https://[bad"]
 
@@ -1423,7 +1423,7 @@ def test_without_trusted_origins_only_the_requests_own_origin_is_admitted(
     Args:
         behind_a_tls_proxy: Signed-in session whose request reached Django over plain
         http behind a TLS proxy.
-        settings: Django settings overridden by this test.
+        settings: Empties the trusted origins.
     """
     settings.CSRF_TRUSTED_ORIGINS = []
 
@@ -1442,8 +1442,8 @@ def test_template_topic_uses_django_router_when_source_has_no_explicit_alias(
 
     Args:
         authenticated: Client, user, request and session binding of a signed-in session.
-        settings: Django settings overridden by this test.
-        monkeypatch: Patches the code under test for this test.
+        settings: Sets a database template source without an explicit alias.
+        monkeypatch: Replaces the database router read choice with a recording function.
         options: Options of the database template source.
     """
     from django.db import router

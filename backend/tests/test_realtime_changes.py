@@ -98,7 +98,7 @@ def test_unverified_or_old_capability_cannot_advertise_seed(
 
     Args:
         case: Reason the capability is unverified or old.
-        monkeypatch: Patches the code under test for this test.
+        monkeypatch: Removes the invalidation versions the capability check reads.
     """
     import dj_hyperview.realtime as api
 
@@ -156,7 +156,7 @@ def test_entity_hmac_is_alias_resource_specific_and_secret_rotation_changes_epoc
     """Entity keys depend on alias and resource, and a new secret changes the epoch.
 
     Args:
-        settings: Django settings overridden by this test.
+        settings: Sets the secret key, then a rotated one.
     """
     settings.SECRET_KEY = "owned-fixture-secret"
     value = module().capture_entities("default", [("tasks", "private-id")])
@@ -311,9 +311,9 @@ def test_origin_and_entities_snapshot_before_commit_outlives_request_context(
     """The origin and entities are captured before commit and outlive the request.
 
     Args:
-        user: Signed-in user who owns the data in this test.
-        settings: Django settings overridden by this test.
-        monkeypatch: Patches the code under test for this test.
+        user: User who owns the records this test creates.
+        settings: Enables realtime with the shared test configuration.
+        monkeypatch: Replaces the publisher with one that records each intent.
         django_capture_on_commit_callbacks: Captures and runs the on_commit callbacks of
         this test.
     """
@@ -356,10 +356,10 @@ def test_guarded_http_seed_and_post_context_not_admin_or_binding_failure(
     """The session-state seed becomes the origin of a guarded POST; failures carry none.
 
     Args:
-        client: Client that requests the screens under test.
+        client: Client that requests the screens under test and posts to them.
         user: Signed-in user who owns the data in this test.
-        settings: Django settings overridden by this test.
-        monkeypatch: Patches the code under test for this test.
+        settings: Enables realtime with the shared test configuration.
+        monkeypatch: Replaces the publisher with one that records each intent.
         django_capture_on_commit_callbacks: Captures and runs the on_commit callbacks of
         this test.
     """
@@ -393,7 +393,7 @@ def test_replaced_final_response_cannot_advertise_seed(
     """A final response that replaces the original one cannot advertise a seed.
 
     Args:
-        monkeypatch: Patches the code under test for this test.
+        monkeypatch: Requested by the test but not used; nothing is patched.
     """
     req = request()
     original = HttpResponse()
@@ -415,9 +415,10 @@ def test_a21_capability_fallback_emits_exact_v1_intent(
     """Without the package capability the notification falls back to version 1.
 
     Args:
-        user: Signed-in user who owns the data in this test.
-        settings: Django settings overridden by this test.
-        monkeypatch: Patches the code under test for this test.
+        user: User who owns the records this test creates.
+        settings: Enables realtime with the shared test configuration.
+        monkeypatch: Removes the invalidation versions and records each published
+            intent.
         django_capture_on_commit_callbacks: Captures and runs the on_commit callbacks of
         this test.
     """
@@ -448,7 +449,8 @@ def test_actual_asgi_projects_events_and_emits_seed_only_after_ack(
 
     Args:
         authenticated: Client, user, request and session binding of a signed-in session.
-        monkeypatch: Patches the code under test for this test.
+        monkeypatch: Replaces the stream broker with a fake that serves a prepared
+            subscription.
         negotiated: Whether the client negotiated change precision.
     """
     from asgiref.sync import async_to_sync
@@ -490,8 +492,8 @@ def test_incompatible_precision_never_drops_resource_invalidation(
     """An incompatible entity precision still publishes the resource invalidation.
 
     Args:
-        settings: Django settings overridden by this test.
-        monkeypatch: Patches the code under test for this test.
+        settings: Enables realtime with the shared test configuration.
+        monkeypatch: Replaces the publisher with one that records each intent.
         django_capture_on_commit_callbacks: Captures and runs the on_commit callbacks of
         this test.
     """

@@ -107,7 +107,8 @@ def race(
     """Run a callback the instant a view calls a service, like a parallel request.
 
     Args:
-        monkeypatch: Patches the code under test for this test.
+        monkeypatch: Wraps the named service in the views module so a callback runs
+            first.
         service: Name of the service function in the views module to wrap.
         before: Callback that runs with the service's keyword arguments first.
     """
@@ -124,7 +125,7 @@ def without_validation(monkeypatch: pytest.MonkeyPatch, model: type[Model]) -> N
     """Skip full_clean so the database constraint is the one that answers.
 
     Args:
-        monkeypatch: Patches the code under test for this test.
+        monkeypatch: Replaces full_clean on the model with a no-op.
         model: Model class whose full_clean is replaced by a no-op.
     """
     monkeypatch.setattr(model, "full_clean", lambda self, *args, **kwargs: None)
@@ -138,7 +139,8 @@ def test_a_duplicate_category_created_in_parallel_is_a_422_and_not_a_500(
 
     Args:
         user: Signed-in user who owns the data in this test.
-        monkeypatch: Patches the code under test for this test.
+        monkeypatch: Makes the category service create a rival category first and skips
+            validation.
         failure: Kind of failure the parallel request causes.
     """
     # clean_name looks the name up and the service writes it later, so a double tap
@@ -179,7 +181,8 @@ def test_a_rename_that_collides_in_parallel_is_a_422_and_not_a_500(
 
     Args:
         user: Signed-in user who owns the data in this test.
-        monkeypatch: Patches the code under test for this test.
+        monkeypatch: Makes the rename service create a rival category first and skips
+            validation.
         failure: Kind of failure the parallel request causes.
     """
     home = Category.objects.create(user=user, name="Home", color=Category.Color.MINT)
@@ -218,7 +221,7 @@ def test_a_category_deleted_in_parallel_is_a_422_on_the_task_form(
 
     Args:
         user: Signed-in user who owns the data in this test.
-        monkeypatch: Patches the code under test for this test.
+        monkeypatch: Makes the task service delete the category right before it saves.
         route: Path of the form under test.
     """
     work = Category.objects.create(user=user, name="Work", color=Category.Color.MINT)
@@ -544,7 +547,7 @@ def test_a_due_date_outside_the_supported_years_is_a_field_error(
     """A due date outside the supported years is a field error.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
         due_date: Posted due date.
     """
     form = TaskForm(
@@ -561,7 +564,7 @@ def test_the_due_date_range_is_stated_in_the_users_language(user: AbstractUser) 
     """The due date range is stated in the users language.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
     """
     form = TaskForm({"title": "Plan", "due_date": "9999-12-31"}, user=user)
 
@@ -577,7 +580,7 @@ def test_the_first_and_last_supported_days_can_be_stored(
     """The first and last supported days can be stored.
 
     Args:
-        user: Signed-in user who owns the data in this test.
+        user: User who owns the records this test creates.
         due_date: Posted due date.
         due_time: Posted due time.
     """
@@ -732,8 +735,9 @@ def test_an_unhandled_error_in_a_screen_is_an_hxml_500(
 
     Args:
         user: Signed-in user who owns the data in this test.
-        monkeypatch: Patches the code under test for this test.
-        caplog: Captures the log records emitted by this test.
+        monkeypatch: Makes the dashboard summary raise an unhandled error.
+        caplog: Captures the django.request record with the traceback of the unhandled
+            error.
     """
 
     def broken(*args: object, **kwargs: object) -> Never:
@@ -762,7 +766,7 @@ def test_the_hxml_500_speaks_the_language_the_request_asked_for(
 
     Args:
         user: Signed-in user who owns the data in this test.
-        monkeypatch: Patches the code under test for this test.
+        monkeypatch: Makes the dashboard summary raise an unhandled error.
     """
 
     def broken(*args: object, **kwargs: object) -> Never:
@@ -788,7 +792,7 @@ def test_an_unhandled_error_in_a_fragment_endpoint_keeps_its_fragment_shape(
 
     Args:
         user: Signed-in user who owns the data in this test.
-        monkeypatch: Patches the code under test for this test.
+        monkeypatch: Makes the set_preference service raise an unhandled error.
     """
 
     def broken(**kwargs: object) -> Never:
@@ -822,7 +826,8 @@ def test_a_failing_hxml_error_falls_back_to_djangos_page(
     """A failing hxml error falls back to djangos page.
 
     Args:
-        monkeypatch: Patches the code under test for this test.
+        monkeypatch: Makes the HXML error response fail or return a response that fails
+            to render.
         broken: Which part of the error screen is broken.
     """
 
@@ -864,8 +869,9 @@ def test_a_failing_hxml_error_says_so_in_the_log(
     """A failing hxml error says so in the log.
 
     Args:
-        monkeypatch: Patches the code under test for this test.
-        caplog: Captures the log records emitted by this test.
+        monkeypatch: Makes the HXML error response fail or return a response that fails
+            to render.
+        caplog: Captures the warning logged for the failing HXML error response.
         broken: Which part of the error screen is broken.
         handler: Name of the error handler under test.
         status: HTTP status the handler answers with.
@@ -907,8 +913,8 @@ def test_an_hxml_error_that_works_leaves_no_warning(
 
     Args:
         user: Signed-in user who owns the data in this test.
-        monkeypatch: Patches the code under test for this test.
-        caplog: Captures the log records emitted by this test.
+        monkeypatch: Makes the dashboard summary raise so the HXML error screen renders.
+        caplog: Captures warnings to check that none comes from the views logger.
     """
 
     def broken(*args: object, **kwargs: object) -> Never:
@@ -933,8 +939,9 @@ def test_both_failures_are_logged_when_the_error_screen_breaks_on_a_real_500(
 
     Args:
         user: Signed-in user who owns the data in this test.
-        monkeypatch: Patches the code under test for this test.
-        caplog: Captures the log records emitted by this test.
+        monkeypatch: Makes the dashboard summary raise and the HXML error response fail
+            too.
+        caplog: Captures the django.request error and the todo.views fallback warning.
     """
 
     def broken(*args: object, **kwargs: object) -> Never:

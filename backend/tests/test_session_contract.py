@@ -106,7 +106,7 @@ def test_authenticated_confirmation_has_exact_hmac_and_no_writes(
     Args:
         client: Client that requests the screens under test.
         user: Signed-in user who owns the data in this test.
-        settings: Django settings overridden by this test.
+        settings: Sets a fixed secret key for the confirmation signature.
     """
     settings.SECRET_KEY = "session-contract-fixture-only-secret"
     client.force_login(user)
@@ -234,7 +234,7 @@ def test_django_fallback_auth_hash_rotation_remains_intact(
     Args:
         client: Client that requests the screens under test.
         user: Signed-in user who owns the data in this test.
-        settings: Django settings overridden by this test.
+        settings: Rotates the secret key and keeps the old one as a fallback.
     """
     old_secret = settings.SECRET_KEY
     client.force_login(user)
@@ -254,7 +254,7 @@ def test_confirmation_accepts_only_get(client: Client, method: str) -> None:
     """The confirmation accepts only GET.
 
     Args:
-        client: Client that requests the screens under test.
+        client: Client that sends the request under test with the parametrized method.
         method: HTTP method of the request.
     """
     response = getattr(client, method)(STATE, headers=_headers())
@@ -277,7 +277,7 @@ def test_confirmation_is_404_for_legacy(client: Client, method: str) -> None:
     """The confirmation does not exist for legacy clients.
 
     Args:
-        client: Client that requests the screens under test.
+        client: Client that sends the request under test with the parametrized method.
         method: HTTP method of the request.
     """
     assert getattr(client, method)(STATE).status_code == 404
@@ -335,7 +335,7 @@ def test_mismatch_precedes_business_queries_and_writes(
     """A binding mismatch is decided before any business query or write.
 
     Args:
-        client: Client that requests the screens under test.
+        client: Client that posts the requests under test.
         user: Signed-in user who owns the data in this test.
         other_user: Second user whose data must stay isolated from the first.
     """
@@ -378,7 +378,7 @@ def test_binding_never_authenticates_or_grants_object_permission(
     """A binding never authenticates or grants object permission.
 
     Args:
-        client: Client that requests the screens under test.
+        client: Client that requests the screens under test and posts to them.
         user: Signed-in user who owns the data in this test.
         other_user: Second user whose data must stay isolated from the first.
     """
@@ -405,7 +405,7 @@ def test_valid_mutation_retains_binding_without_auth_outcome(
     """A valid mutation keeps the binding and reports no authentication outcome.
 
     Args:
-        client: Client that requests the screens under test.
+        client: Client that posts the requests under test.
         user: Signed-in user who owns the data in this test.
     """
     client.force_login(user)
@@ -504,8 +504,8 @@ def test_password_failure_keeps_binding_and_422_panel(
     """A password failure keeps the binding and answers a 422 panel.
 
     Args:
-        client: Client that requests the screens under test.
-        user: Signed-in user who owns the data in this test.
+        client: Client that posts the requests under test.
+        user: Account whose sign-in the test attempts.
         payload: Form data posted to the login.
     """
     anonymous, _ = _confirm(client, False)
@@ -523,7 +523,7 @@ def test_password_account_switch_compares_incoming_and_returns_new_binding(
     """A password account switch compares the incoming binding and returns the new one.
 
     Args:
-        client: Client that requests the screens under test.
+        client: Client that posts the requests under test.
         user: Signed-in user who owns the data in this test.
         other_user: Second user whose data must stay isolated from the first.
     """
@@ -546,7 +546,7 @@ def test_mismatched_auth_post_cannot_switch_or_rotate(
     """An authentication POST with a mismatched binding cannot switch or rotate.
 
     Args:
-        client: Client that requests the screens under test.
+        client: Client that posts the requests under test.
         user: Signed-in user who owns the data in this test.
         other_user: Second user whose data must stay isolated from the first.
     """
@@ -568,7 +568,7 @@ def test_biometric_success_rotates_token_and_returns_result_binding(
     """A biometric sign-in rotates the token and returns the result binding.
 
     Args:
-        client: Client that requests the screens under test.
+        client: Client that posts the requests under test.
         user: Signed-in user who owns the data in this test.
     """
     raw = issue_biometric_token(user=user)
@@ -591,7 +591,7 @@ def test_biometric_failure_and_throttle_remain_distinct(client: Client) -> None:
     """A biometric failure and a throttle stay distinct.
 
     Args:
-        client: Client that requests the screens under test.
+        client: Client that posts the requests under test.
     """
     anonymous, _ = _confirm(client, False)
     for _ in range(BIOMETRIC_ATTEMPT_LIMIT):
@@ -623,7 +623,7 @@ def test_logout_returns_anonymous_and_keeps_enrollment(
     """Logging out returns an anonymous binding and keeps the biometric enrollment.
 
     Args:
-        client: Client that requests the screens under test.
+        client: Client that posts the requests under test.
         user: Signed-in user who owns the data in this test.
     """
     issue_biometric_token(user=user)
@@ -647,7 +647,7 @@ def test_auth_gets_and_legacy_posts_have_no_modern_outcome(
     """Authentication GETs and legacy POSTs report no modern outcome.
 
     Args:
-        client: Client that requests the screens under test.
+        client: Client that requests the screens under test and posts to them.
         path: Authentication or legacy path that is requested.
     """
     anonymous, _ = _confirm(client, False)
@@ -665,7 +665,7 @@ def test_guard_and_finalizer_surround_django_session_persistence(
     """The guard and the finalizer surround Django's session persistence.
 
     Args:
-        settings: Django settings overridden by this test.
+        settings: Reads the configured middleware order.
     """
     middleware = settings.MIDDLEWARE
     assert middleware.index(
@@ -684,7 +684,7 @@ def test_failed_session_persistence_cannot_claim_success_or_result_binding(
     """A failed session save cannot claim success or a result binding.
 
     Args:
-        client: Client that requests the screens under test.
+        client: Client that posts the requests under test.
         user: Signed-in user who owns the data in this test.
         other_user: Second user whose data must stay isolated from the first.
     """
@@ -711,7 +711,7 @@ def test_settings_credential_clear_is_same_session_not_authentication(
     """Clearing the settings credentials keeps the session and is no authentication.
 
     Args:
-        client: Client that requests the screens under test.
+        client: Client that posts the requests under test.
         user: Signed-in user who owns the data in this test.
     """
     issue_biometric_token(user=user)
