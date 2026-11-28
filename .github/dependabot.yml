@@ -1,0 +1,28 @@
+version: 2
+updates:
+  # Expo Doctor (the expo-doctor CI job) checks the installed Expo packages against
+  # Expo's remote data, so new SDK 57 patch releases turn CI red with no repository
+  # change. Propose the alignment as one grouped pull request; SDK upgrades (minor
+  # and major versions) stay manual.
+  - package-ecosystem: npm
+    directory: /mobile
+    schedule:
+      interval: weekly
+      day: monday
+    versioning-strategy: increase
+    allow:
+      - dependency-name: "expo"
+      - dependency-name: "expo-*"
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
+    groups:
+      expo-sdk-patches:
+        patterns:
+          - "expo"
+          - "expo-*"
+    commit-message:
+      prefix: "chore(mobile)"
+    open-pull-requests-limit: 1
