@@ -70,16 +70,16 @@ wheels = [
 
 [[package]]
 name = "dj-hyperview"
-version = "0.1.0b4"
+version = "0.1.0b5"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "django" },
     { name = "lxml" },
     { name = "xmlschema" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/5d/c2/950b11dbae3ad50c04e11a5b8866ecb05d755e901b9763d5c697625042cc/dj_hyperview-0.1.0b4.tar.gz", hash = "sha256:388c78889b50b6f5d1f6666ec672e4a73bc92fa84ff275512cec9b24affa7f6e", size = 137273, upload-time = "2026-10-20T19:11:00.974Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/ea/5c/6eff65230163cead14bc961d44063533d472d90cf24d0a92e1c2f74cb010/dj_hyperview-0.1.0b5.tar.gz", hash = "sha256:128138ec6080b0ea5a6ddc4f644fe32a00b63359a36f980923f72622fc8d78ae", size = 137302, upload-time = "2026-11-28T21:44:33.373Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/a5/52/ed10453726079f74a8e44478c889b0be97832788d5c941f2653581b5decf/dj_hyperview-0.1.0b4-py3-none-any.whl", hash = "sha256:7b35d7324dc4f46d7b1707ef174eb9d71ce30cd7a2eeda4ed112ec7e9e3afba5", size = 172721, upload-time = "2026-10-20T19:10:59.262Z" },
+    { url = "https://files.pythonhosted.org/packages/84/03/69555369c621f6d5e0edeb4d7a32d1aeb9cb767c90f73e326dffcfd1451a/dj_hyperview-0.1.0b5-py3-none-any.whl", hash = "sha256:19c3b556cd0c18e5dc20204cb6d36b41925fa379ed0375792a74bff90ac5eb38", size = 172840, upload-time = "2026-11-28T21:44:32.001Z" },
 ]
 
 [package.optional-dependencies]
@@ -170,7 +170,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "dj-hyperview", extras = ["editor", "realtime"], specifier = "==0.1.0b4" },
+    { name = "dj-hyperview", extras = ["editor", "realtime"], specifier = "==0.1.0b5" },
     { name = "django", specifier = "==6.1.1" },
     { name = "django-redis", specifier = ">=7.0,<8" },
     { name = "pillow", specifier = ">=11,<13" },
