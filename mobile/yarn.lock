@@ -3492,10 +3492,10 @@ human-signals@^2.1.0:
   resolved "https://registry.yarnpkg.com/human-signals/-/human-signals-2.1.0.tgz#dc91fcba42e4d06e4abaed33b3e7a3c02f514ea0"
   integrity sha512-B4FFZ6q/T2jhhksgkbEW3HBvWIfDW85snkQgawt07S7J5QXTk6BkNV+0yAeZrM5QpMAdYlocGoljn0sJ/WQkFw==
 
-hyperview@0.115.1:
-  version "0.115.1"
-  resolved "https://registry.yarnpkg.com/hyperview/-/hyperview-0.115.1.tgz#d5c86048c9e1aa49fff5a24778ee6811eaec9afd"
-  integrity sha512-zDteD444F0WGHwHA3lpdTPdkfMHyqQxNUll1UWUVUovPBYIS3MuKff+Wg/MN9j+M6Tqeoog9FC1HlAQdSmLP5Q==
+hyperview@0.116.0:
+  version "0.116.0"
+  resolved "https://registry.yarnpkg.com/hyperview/-/hyperview-0.116.0.tgz#ab69e21f00699f08f14d6178a33c2014818272c3"
+  integrity sha512-8D/fHkJK0Bk9f9daozr9OZK7Umf6KrshzuKxpBPNkiAf/owC+dzdlBbPZohsJ1VDpepPTle5/Bvy71lZaCax4A==
   dependencies:
     "@instawork/xmldom" "0.0.3"
     "@react-native/normalize-colors" "0.87.1"

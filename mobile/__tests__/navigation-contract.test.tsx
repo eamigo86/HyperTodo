@@ -434,3 +434,37 @@ describe("how many behaviors one press can run", () => {
     expect(DomHelpers.getBehaviorElements(home)).toEqual([home, close]);
   });
 });
+
+describe("an update whose target left the document", () => {
+  it("is skipped instead of applied to a detached element", () => {
+    // Hyperview 0.116 findTargetByBehavior (services/dom/helpers.ts, PR #1429):
+    // when the behavior is gone from the document, the fallback element is used only
+    // if it is still attached to that document (isInDocument). 0.115 returned any
+    // element that still had a parentNode, so an update could land on a detached
+    // tree, for example after a realtime fragment replaced the screen region.
+    const live = new DOMParser().parseFromString(
+      '<doc><screen><body><view id="region"><view id="tasks"/></view></body></screen></doc>',
+      "application/xml",
+    );
+    const body = live.getElementsByTagName("body")[0];
+    const region = live.getElementById("region") as Element;
+    const view = live.getElementById("tasks") as Element;
+    const behavior = element("behavior", { action: "replace", id: "b1" });
+    view.appendChild(behavior);
+    // The whole region is replaced, so the view keeps its parent but leaves the document.
+    body.removeChild(region);
+
+    expect(DomHelpers.findTargetByBehavior(live, behavior, view)).toBeNull();
+  });
+
+  it("still resolves a fallback element that is attached to the document", () => {
+    const live = new DOMParser().parseFromString(
+      '<doc><screen><body><view id="tasks"/></body></screen></doc>',
+      "application/xml",
+    );
+    const view = live.getElementById("tasks") as Element;
+    const behavior = element("behavior", { action: "replace", id: "missing" });
+
+    expect(DomHelpers.findTargetByBehavior(live, behavior, view)).toBe(view);
+  });
+});
