@@ -1,7 +1,7 @@
 # HyperTodo
 
 [![CI](https://github.com/eamigo86/HyperTodo/actions/workflows/ci.yml/badge.svg)](https://github.com/eamigo86/HyperTodo/actions/workflows/ci.yml)
-[![dj-hyperview](https://img.shields.io/badge/dj--hyperview-0.1.0b5-278CFF)](https://pypi.org/project/dj-hyperview/0.1.0b4/)
+[![dj-hyperview](https://img.shields.io/badge/dj--hyperview-0.1.0b5-278CFF)](https://pypi.org/project/dj-hyperview/0.1.0b5/)
 [![Hyperview](https://img.shields.io/badge/Hyperview-0.116.0-171A2F)](https://www.npmjs.com/package/hyperview/v/0.116.0)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
