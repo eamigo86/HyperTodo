@@ -2948,10 +2948,10 @@ expo-dev-menu@~57.0.22:
   dependencies:
     expo-dev-menu-interface "~57.0.0"
 
-expo-doctor@1.20.4:
-  version "1.20.4"
-  resolved "https://registry.yarnpkg.com/expo-doctor/-/expo-doctor-1.20.4.tgz#195f91dfeaf63fd841d91bb9a22b1906f0ed8293"
-  integrity sha512-Jm1lIqVdO8br9wiqTg5QhJ1u4zLWAhoue4bXsEuzW543vC3XY+U0cpEOmiLkvJhTTgZgIK+24l4i8VzyZ2VLMg==
+expo-doctor@1.20.6:
+  version "1.20.6"
+  resolved "https://registry.yarnpkg.com/expo-doctor/-/expo-doctor-1.20.6.tgz#166aacab7e82785a5f6e410b62ffae7fc58cef96"
+  integrity sha512-O+FGxzMTN94DH0KHM8hSVq2bz0dPuB+AEfwTccLZ3FtHbTAnRckf95jDmx+stuqMsBbp12ZHftV0vpsz63Ubhg==
 
 expo-file-system@~57.0.7:
   version "57.0.7"
